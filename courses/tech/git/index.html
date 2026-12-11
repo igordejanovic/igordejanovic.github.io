@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Generated on 2026-11-27 Fri 11:15 -->
+<meta charset="utf-8"/>
+<title>Git DVCS</title>
+<meta name="author" content="Igor Dejanović"/>
+<style type="text/css">
+.underline { text-decoration: underline; }
+</style>
+<link rel="stylesheet" href="../../../s/reveal.js/dist/reveal.css"/>
+
+<link rel="stylesheet" href="../../../s/reveal.js/dist/theme/simple.css" id="theme"/>
+
+<link rel="stylesheet" href="../../../s/reveal-slides.css"/>
+
+<link rel="stylesheet" href="../../../s/highlight-styles/docco.css"/>
+<link rel="stylesheet" href=""/>
+<base target="_blank">
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section id="sec-title-slide">
+<h1 class="title">Git DVCS</h1>
+<h2 class="subtitle"></h2>
+<h2 class="author">Prof. dr Igor Dejanović (<a href="mailto:igord at uns ac rs">igord at uns ac rs</a>)</h2>
+<p class="date">Kreirano 2026-11-27 Fri 11:15, pritisni ESC za mapu, Ctrl+Shift+F za pretragu, ? za pomoć</p>
+</section>
+<section>
+<section id="slide-org5ae3a84">
+<h2 id="org5ae3a84">Sadržaj</h2>
+<div id="text-table-of-contents" role="doc-toc">
+<ul>
+<li><a href="#/slide-1">1. Uvod u Git</a></li>
+<li><a href="#/slide-2">2. Git repozitorijum</a></li>
+<li><a href="#/slide-3">3. Instalacija i konfiguracija</a></li>
+<li><a href="#/slide-4">4. Osnovne operacije</a></li>
+<li><a href="#/slide-5">5. Grane (<i>Branches</i>)</a></li>
+<li><a href="#/slide-6">6. Spajanje grana (<i>merging</i>)</a></li>
+<li><a href="#/slide-7">7. Razmena promena</a></li>
+<li><a href="#/slide-8">8. Ispravke grešaka</a></li>
+<li><a href="#/slide-9">9. Održavanje repozitorijuma</a></li>
+<li><a href="#/slide-10">10. Modeli grananja</a></li>
+<li><a href="#/slide-11">11. Preporučena praksa</a></li>
+<li><a href="#/slide-12">12. <i>Subversion</i> i lokalne grane</a></li>
+<li><a href="#/slide-13">13. Implementacija</a></li>
+<li><a href="#/slide-14">14. Literatura</a></li>
+</ul>
+</div>
+</section>
+</section>
+<section>
+<section id="slide-1">
+<h2 id="1"><span class="section-number-2">1.</span> Uvod u Git</h2>
+<div class="outline-text-2" id="text-1">
+</div>
+</section>
+<section id="slide-1-1">
+<h3 id="1-1"><span class="section-number-3">1.1.</span> Šta je Git?</h3>
+<ul>
+<li>Distribuirani sistem za kontrolu verzija (<i>Distributed Version Control System -
+DVCS</i>).</li>
+<li>Razvoj započeo Linus Torvalds, u aprilu 2005. godine, posle promene politike
+licenciranja BitKeeper-a koji je do tada korišćen za razvoj linux kernela.
+Dostupan na adresi <a href="http://git-scm.com/">http://git-scm.com/</a></li>
+
+</ul>
+</section>
+<section id="slide-1-2">
+<h3 id="1-2"><span class="section-number-3">1.2.</span> Git - osobine</h3>
+<ul>
+<li>Izuzetno brz i skalabilan.</li>
+<li>Jednostavan dizajn.</li>
+<li>Većina operacija su lokalne prirode.</li>
+<li>Odlična podrška za nelinearan razvoj (podrška za veliki broj grana) i velike
+projekte (npr. Linux kernel).</li>
+<li>Pisan najvećim delom u C-u, ali su delovi pisani u Perl-u, bash-u itd.</li>
+<li>Komande niskog nivoa (<i>plumbing</i>). Komande visokog nivoa (<i>porcelain</i>).</li>
+<li>Ne prati fajlove već sadržaj. Izmene se eksplicitno dodaju pre <i>commit</i>-a.</li>
+<li>Heševi povezuju objekte i omogućavaju proveru integriteta istorije.</li>
+<li>Heš ne potvrđuje identitet autora; za proveru porekla koriste se digitalni
+potpisi commit-a i oznaka.</li>
+
+</ul>
+</section>
+<section id="slide-1-3">
+<h3 id="1-3"><span class="section-number-3">1.3.</span> Osnovni workflow</h3>
+<ul>
+<li>Ako ne postoji klon repozitorijuma na lokalnom računaru vrši se kloniranje
+udaljenog repozitorijuma (ovo se generalno radi jednom).</li>
+<li>Menjaju se fajlovi.</li>
+<li>Izmene se dodaju u pripremnu zonu (indeks).</li>
+<li>Vrši se trajno beleženje promene (operacija <i>commit</i>).</li>
+
+</ul>
+</section>
+</section>
+<section>
+<section id="slide-2">
+<h2 id="2"><span class="section-number-2">2.</span> Git repozitorijum</h2>
+<div class="outline-text-2" id="text-2">
+</div>
+</section>
+<section id="slide-2-1">
+<h3 id="2-1"><span class="section-number-3">2.1.</span> Praćenje sadržaja</h3>
+<p>
+Osnova git repozitorijuma je praćenje sadržaja a ne fajlova i promena nad njima.
+Informacije o promenama se izračunavaju po potrebi.
+</p>
+
+<blockquote>
+<p>
+I’m right. I’m always right, but sometimes I’m more right than
+other times. And dammit, when I say &ldquo;files don’t matter&rdquo;, I’m
+really really Right(tm).ref[1].
+</p>
+</blockquote>
+
+<ul class="footer" style="clear: both;">
+<li>Linus Torvalds, <a href="http://article.gmane.org/gmane.comp.version-control.git/217">prepiska na mailing listi</a></li>
+
+</ul>
+</section>
+<section id="slide-2-2">
+<h3 id="2-2"><span class="section-number-3">2.2.</span> Veza radnog stabla, indeksa i repozitorijuma</h3>
+
+<div id="org61a08ee" class="figure">
+<p><img src="./images/Workflow.svg" alt="Workflow.svg" class="org-svg" />
+</p>
+</div>
+</section>
+<section id="slide-2-3">
+<h3 id="2-3"><span class="section-number-3">2.3.</span> Životni ciklus fajla u git repozitorijumu</h3>
+
+<div id="orge1a5760" class="figure">
+<p><img src="./images/FileLifecycle.svg" alt="FileLifecycle.svg" class="org-svg" />
+</p>
+</div>
+</section>
+<section id="slide-2-4">
+<h3 id="2-4"><span class="section-number-3">2.4.</span> Git repozitorijum</h3>
+<ul>
+<li><i>Objektna baza</i>: Jednostavan model repozitorijuma baziran na mapama (parovi
+ključ-vrednost).</li>
+<li>Ključevi su heševi zaglavlja objekta i njegovog sadržaja; u ovim primerima
+koristi se SHA-1. Git podržava i SHA-256 format repozitorijuma.</li>
+<li>Četiri vrste objekata: <i>blob</i>, <i>tree</i>, <i>commit</i> i <i>tag</i>. Nepakovani objekti
+komprimuju se pomoću <b>zlib</b> biblioteke.</li>
+<li>Reference - <i>pokazivači</i> na određene objekte u repozitorijumu.</li>
+<li>Posle običnog <code>git init</code> metapodaci su u <code>.git</code> direktorijumu u korenu
+projekta. Kod povezanih radnih stabala <code>.git</code> je fajl sa putanjom do
+metapodataka; bare repozitorijum nema radno stablo.</li>
+
+</ul>
+</section>
+<section id="slide-2-5">
+<h3 id="2-5"><span class="section-number-3">2.5.</span> Git repozitorijum sa objektima i referencama</h3>
+
+<div id="org9fa28d3" class="figure">
+<p><img src="./images/git-repo.svg" alt="git-repo.svg" class="org-svg" />
+</p>
+</div>
+</section>
+<section id="slide-2-6">
+<h3 id="2-6"><span class="section-number-3">2.6.</span> Prikaz popularnih hosting rešenja</h3>
+<ul>
+<li><a href="https://github.com/">https://github.com/</a></li>
+<li><a href="https://gitlab.com/">https://gitlab.com/</a></li>
+
+</ul>
+</section>
+</section>
+<section>
+<section id="slide-3">
+<h2 id="3"><span class="section-number-2">3.</span> Instalacija i konfiguracija</h2>
+<div class="outline-text-2" id="text-3">
+</div>
+</section>
+<section id="slide-3-1">
+<h3 id="3-1"><span class="section-number-3">3.1.</span> Vrste klijenata</h3>
+<ul>
+<li>GUI
+<ul>
+<li>FLOSS: EGit (Eclipse plugin), git-cola, TortoiseGit, Git Extensions&hellip;</li>
+<li>Komercijalni: SmartGit</li>
+
+</ul></li>
+
+<li>Command line - kanonički git klijent</li>
+
+</ul>
+</section>
+<section id="slide-3-2">
+<h3 id="3-2"><span class="section-number-3">3.2.</span> Pomoć - help</h3>
+<p>
+Spisak osnovnih komandi git-a se može dobiti sa:
+</p>
+
+<pre>
+$ git help
+usage: git [--version] ...
+...
+The most commonly used git commands are:
+add       Add file contents to the index
+bisect    Find by binary search the change that introduced a bug
+branch    List, create, or delete branches
+restore   Restore working tree files
+switch    Switch branches
+...
+</pre>
+
+<p>
+Detaljna pomoć za komandu se dobija sa:
+</p>
+
+<pre>
+$ git help &lt;ime komande&gt;
+</pre>
+</section>
+<section id="slide-3-3">
+<h3 id="3-3"><span class="section-number-3">3.3.</span> Konfiguracija</h3>
+<ul>
+<li>Konfiguracija se čuva u tekstualnim fajlovima koji imaju strukturu <i>.ini
+fajlova</i>.</li>
+<li>Preporučivo je parametre podešavati putem <code>git config</code> komande.</li>
+<li>Tri nivoa konfiguracije:
+<ul>
+<li><i>sistemska</i> (za sve korisnike instalacije) - fajl <code>/etc/gitconfig</code></li>
+<li><i>po korisniku</i> (važi za ulogovanog korisnika) - fajl <code>~/.gitconfig</code> (POSIX)
+ili <code>C:\Documents and Settings\$USER\.gitconfig</code> (Windows)</li>
+<li><i>po repozitorijumu</i> (važi za tekući repozitorijum) - fajl <code>.git/config</code>
+unutar repozitorijuma</li>
+
+</ul></li>
+
+</ul>
+</section>
+<section id="slide-3-4">
+<h3 id="3-4"><span class="section-number-3">3.4.</span> Osnovna konfiguracija</h3>
+<p>
+Konfigurisanje imena i email-a:
+</p>
+
+<pre>
+$ git config --global user.name "Igor Dejanović"
+$ git config --global user.email "igor DOT dejanovic AT gmail DOT com"
+</pre>
+
+<p>
+Konfiguracija se može izlistati sa:
+</p>
+
+<pre>
+$ git config --list
+</pre>
+
+<p>
+Editor za commit poruke može se podesiti po izboru. Na primer, ako je
+Visual Studio Code instaliran i komanda <code>code</code> dostupna u <code>PATH</code>:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git config --global core.editor "code --wait"
+</code></pre>
+</div>
+
+<p>
+Opcija <code>--wait</code> čeka zatvaranje fajla sa porukom pre nego što Git nastavi.
+</p>
+</section>
+<section id="slide-3-5">
+<h3 id="3-5"><span class="section-number-3">3.5.</span> Ime početne grane i verzija Git-a</h3>
+<p>
+U primerima koristimo <code>main</code> kao ime glavne grane:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git config --global init.defaultBranch main
+$ git --version
+</code></pre>
+</div>
+
+<ul>
+<li><code>main</code> i <code>master</code> su obična imena: nijedno nema poseban status u Git-u.
+Pojedine starije ilustracije u materijalu i dalje koriste ime <code>master</code>.</li>
+<li><code>init.defaultBranch</code> utiče na nove repozitorijume napravljene sa <code>git init</code>;
+ne preimenuje postojeće grane i ne menja izbor grane pri kloniranju.</li>
+<li><code>switch</code> i <code>restore</code> postoje od Git-a 2.23, a <code>init.defaultBranch</code> i
+<code>git init -b</code> od 2.28. Za kurs koristiti aktuelnu verziju Git-a.</li>
+
+</ul>
+</section>
+<section id="slide-3-6">
+<h3 id="3-6"><span class="section-number-3">3.6.</span> Konfiguracija za SSL i proxy</h3>
+<p>
+Za server sa sertifikatom privatnog sertifikacionog tela (CA) potrebno je
+podesiti poverenje u odgovarajući CA sertifikat. Sertifikat pribaviti od
+administratora i proveriti njegovo poreklo nezavisnim, pouzdanim kanalom.
+Samo preuzimanje sertifikata sa servera nije dokaz da mu treba verovati.
+</p>
+
+<p>
+Podešavanje možemo ograničiti na konkretan HTTPS server:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git config --global http.https://git.example.com/.sslCAInfo /putanja/company-ca.pem
+</code></pre>
+</div>
+
+<p class="attention">
+<b>Važno</b>: Ne isključivati proveru sertifikata pomoću <code>http.sslVerify false</code>.
+Time se gubi provera identiteta servera i omogućavaju napadi posrednika.
+Istekao sertifikat ili pogrešno ime servera treba ispraviti na serveru.
+</p>
+
+<p>
+Ako je potreban pristup preko HTTP proxy-ja to se po korisniku može podesiti sa:
+</p>
+
+<pre>
+$ git config --global http.proxy 192.168.77.100:8080
+</pre>
+</section>
+<section id="slide-3-7">
+<h3 id="3-7"><span class="section-number-3">3.7.</span> Povezivanje sa serverom upotrebom SSH ključeva</h3>
+<ul>
+<li>Ključevi se nalaze u <code>~/.ssh/</code> direktorijumu.</li>
+<li>Generišu se sa komandom:</li>
+
+</ul>
+
+<pre>
+$ ssh-keygen -t rsa -b 4096 -C "your_email@example.com"
+Generating public/private rsa key pair.
+Enter file in which to save the key (/Users/you/.ssh/id_rsa): [Press enter]
+Enter passphrase (empty for no passphrase): [Type a passphrase]
+Enter same passphrase again: [Type passphrase again]
+Your identification has been saved in /Users/you/.ssh/id_rsa.
+Your public key has been saved in /Users/you/.ssh/id_rsa.pub.
+The key fingerprint is:
+01:0f:f4:3b:ca:85:d6:17:a1:7d:f0:68:9d:f0:a2:db your_email@example.com
+</pre>
+
+<p class="footer" style="clear: both;">
+<a href="https://help.github.com/articles/generating-ssh-keys/" class="footer" style="clear: both;">GitHub: Generating SSH keys</a>
+</p>
+</section>
+<section id="slide-3-8">
+<h3 id="3-8"><span class="section-number-3">3.8.</span> Konfigurisanje diff/merge alata</h3>
+<pre>
+$ git config --global merge.tool meld
+</pre>
+
+<p>
+Ili na windows-u:
+</p>
+
+<pre>
+$ git config --global merge.tool "'C:\ Program Files\...'"
+</pre>
+
+<p>
+Da bi se izbeglo pitanje da li želite da pokrenete diff alat:
+</p>
+<pre>
+$ git config --global --add difftool.prompt false
+</pre>
+</section>
+<section id="slide-3-9">
+<h3 id="3-9"><span class="section-number-3">3.9.</span> Konfiguracija veličine slova u nazivima fajlova</h3>
+<p>
+Razlikovanje velikih i malih slova zavisi od fajl sistema i njegovih
+podešavanja. Linux fajl sistemi ih obično razlikuju, dok ih podrazumevani
+Windows i macOS fajl sistemi obično ne razlikuju pri pristupu fajlovima.
+</p>
+
+<ul>
+<li>Izbegavati putanje koje se razlikuju samo po veličini slova, npr. <code>File1.txt</code> i
+<code>file1.txt</code>; po potrebi proveravati kolizije u CI-ju.</li>
+<li>Git pri <code>init/clone</code> operaciji proverava fajl sistem i podešava <code>core.ignoreCase</code>.
+Ovaj parametar ne menjati globalno radi prenosivosti: on ne menja ponašanje
+fajl sistema niti sprečava kolizije u repozitorijumu.</li>
+<li>Za promenu samo veličine slova koristiti privremeno ime:</li>
+
+</ul>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git mv File1.txt privremeno-ime.txt
+$ git mv privremeno-ime.txt file1.txt
+</code></pre>
+</div>
+</section>
+<section id="slide-3-10">
+<h3 id="3-10"><span class="section-number-3">3.10.</span> Konfiguracija završetaka linija (<i>line endings</i>)</h3>
+<p>
+Unix na kraju reda kod tekstualnih fajlova koristi LF bajt. Windows koristi dva
+bajta - CR i LF. Današnji editori su u stanju da rade sa oba standarda. Git
+podržava automatsku konverziju krajeva linija. Tekuća praksa je da se kreira
+konfiguracioni fajl <code>.gitattributes</code> u korenskom folderu u kome se &ldquo;pomaže&rdquo;
+git-u da pravilno odredi tekstualne i binarne fajlove. Ovaj fajl se <i>commit</i>-uje
+u repozitorijum tako da svi članovi tima imaju isto podešavanje. Sadržaj
+<code>.gitattributes</code> fajla:
+</p>
+
+<pre>
+  * text=auto
+  *.png binary
+  *.jpg binary
+  *.exe binary
+</pre>
+
+<p class="attention">
+<b>Napomena</b>: Za dodatnu konfiguraciju pogledati konfiguracione parametre
+<code>core.eol</code>, <code>core.autocrlf</code> i <code>core.safecrlf</code>.
+</p>
+</section>
+<section id="slide-3-11">
+<h3 id="3-11"><span class="section-number-3">3.11.</span> Normalizacija krajeva linija u repozitorijumu</h3>
+<p>
+Ako se u git repozitorijumu već nalaze fajlovi sa CRLF tada je potrebno izvršiti
+normalizaciju svih tekstualnih fajlova na LF pratite <a href="https://help.github.com/articles/dealing-with-line-endings/">uputstvo sa GitHub-a</a>.
+</p>
+</section>
+</section>
+<section>
+<section id="slide-4">
+<h2 id="4"><span class="section-number-2">4.</span> Osnovne operacije</h2>
+<div class="outline-text-2" id="text-4">
+</div>
+</section>
+<section id="slide-4-1">
+<h3 id="4-1"><span class="section-number-3">4.1.</span> Inicijalizacija repozitorijuma</h3>
+<p>
+Pri običnoj inicijalizaciji metapodaci repozitorijuma nalaze se u skrivenom
+folderu <code>.git</code> unutar korenskog foldera projekta. Povezana radna stabla i bare
+repozitorijumi imaju drugačiji raspored (videti u nastavku).
+</p>
+
+<p>
+Kreiranje se obavlja na sledeći način:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" ># Prelazak u folder gde se nalazi izvorni kod
+# projekta
+$ cd ~/Projekat
+
+# Inicijalizacija
+$ git init -b main
+Initialized empty Git repository in
+/home/igor/Projekat/.git/
+</code></pre>
+</div>
+
+<p>
+Ovim je kreiran prazan repozitorijum. Sledeći korak je dodavanje sadržaja.
+</p>
+</section>
+<section id="slide-4-2">
+<h3 id="4-2"><span class="section-number-3">4.2.</span> Kloniranje repozitorijuma</h3>
+<p>
+Repozitorijum možemo kreirati kloniranjem udaljenog repozitorijuma.
+</p>
+
+<pre>
+$ git clone https://puppet.ftn.uns.ac.rs/rks/tim1/git RKSProjekat
+</pre>
+
+<p class="forwardlink">
+Ili na primer ako se podigne lokalni server sa <code>git daemon</code> (videti sekciju
+<a href="#/slide-7-1" class="forwardlink">Razmena promena</a>).
+</p>
+
+<pre>
+$ git clone git://192.168.100.50/ mojProjekat
+</pre>
+
+<p>
+gde je <code>192.168...</code> IP adresa računara na kojem je daemon pokrenut
+</p>
+</section>
+<section id="slide-4-3">
+<h3 id="4-3"><span class="section-number-3">4.3.</span> Ignorisanje fajlova</h3>
+<p>
+Obavlja se putem fajla <code>.gitignore</code> koji se nalazi u korenskom folderu projekta.
+Sadržaj je sledećeg oblika:
+</p>
+
+<pre>
+# Ovo je komentar.
+# Ignorišemo sve privremene fajlove
+*.tmp
+*~
+*.class
+/docs/*.html
+# Ignorisemo sve .html fajlove u docs i poddirektorijumima
+/docs/**/*.html
+# Ali ne ignorisemo rucno pisanu dokumentaciju
+!/docs/manual/*.html
+</pre>
+
+<p>
+<code>.gitignore</code> fajl se može kreirati i u poddirektorijumima i u tom slučaju važi
+samo za dati poddirektorijum.
+</p>
+</section>
+<section id="slide-4-4">
+<h3 id="4-4"><span class="section-number-3">4.4.</span> Status repozitorijuma</h3>
+<p>
+Status predstavlja informacije kao što su:
+</p>
+<ul>
+<li>Grana na kojoj se nalazi radno stablo.</li>
+<li>Koji fajlovi su novi, nisu ignorisani i nisu spremni za dodavanje.</li>
+<li>Koji fajlovi/sadržaji su spremni za dodavanje.</li>
+
+</ul>
+</section>
+<section id="slide-4-5">
+<h3 id="4-5"><span class="section-number-3">4.5.</span> Status repozitorijuma</h3>
+<p>
+Na primer, za repozitorijum koji ima lokalnih promena
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git status
+# On branch main
+# Changes not staged for commit:
+# (use "git add &lt;file&gt;..." to update what will be committed)
+# (use "git restore &lt;file&gt;..." to discard changes in working directory)
+#
+# modified: fajl2.txt
+#
+# Untracked files:
+# (use "git add &lt;file&gt;..." to include in what will be committed)
+#
+# file1.txt
+# no changes added to commit (use "git add" and/or "git commit -a")
+</code></pre>
+</div>
+
+<ul>
+<li>Radno stablo je na grani main (osnovna grana u git repozitorijumu – videti u
+nastavku).</li>
+<li><code>fajl2.txt</code> je izmenjen ali nije pripremljen za dodavanje dok je <code>file1.txt</code>
+novi fajl koji se trenutno ne prati.</li>
+
+</ul>
+</section>
+<section id="slide-4-6">
+<h3 id="4-6"><span class="section-number-3">4.6.</span> Priprema index-a</h3>
+<p>
+Priprema sadržaja za <i>commit</i> se obavlja operacijama <code>add</code>, <code>rm</code> i sl.
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" ># Dodavanje sadržaja
+$ git add MojaKlasa.java
+$ git add .
+
+# Interaktivno dodavanje sadržaja
+$ git add -p .
+
+# Dodavanje/uklanjanje svih novih/modifikovanih/obrisanih fajlo
+$ git add -A .
+
+# Uklanjanje iz radnog stabla i indeksa.
+$ git rm MojaKlasa.java
+
+# Uklanjanje iz indeksa uz brisanje iz repozitorijuma.
+# Fajl ostaje u radnom stablu ali se više ne prati.
+$ git rm --cached MojaKlasa.java
+
+# Poništavanje pripreme svih fajlova; radno stablo ostaje neizmenjeno
+$ git restore --staged :/
+
+# Poništavanje pripreme jednog fajla
+$ git restore --staged MojaKlasa.java
+</code></pre>
+</div>
+
+<p>
+Indeks čuva pripremljeni sadržaj. <code>restore --staged</code> podrazumevano vraća
+indeks na <code>HEAD</code>, pa zahteva postojeći commit. <code>:/</code> obuhvata ceo repozitorijum.
+</p>
+</section>
+<section id="slide-4-7">
+<h3 id="4-7"><span class="section-number-3">4.7.</span> Pregled promena pre commit-a</h3>
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git status -sb      # Sažet status i grana
+$ git diff            # Radno stablo u odnosu na indeks
+$ git add -p          # Izbor logički povezanih delova izmena
+$ git diff --staged   # Indeks u odnosu na HEAD: šta ulazi u commit
+$ git commit
+</code></pre>
+</div>
+
+<ul>
+<li>Commit beleži sadržaj indeksa, ne automatski sve što je u radnom stablu.</li>
+<li>Ako posle <code>git add</code> ponovo izmenimo fajl, nove izmene nisu pripremljene
+dok ga ponovo ne dodamo. Isti fajl može imati obe vrste izmena.</li>
+
+</ul>
+</section>
+<section id="slide-4-8">
+<h3 id="4-8"><span class="section-number-3">4.8.</span> Napomena za inicijalni <i>commit</i></h3>
+<p>
+Pre prvog <i>commit</i>-a <code>HEAD</code> postoji kao simbolička referenca na još nerođenu
+(<i>unborn</i>) granu. Ta grana još nema commit, pa <code>git restore --staged</code> (kao ni
+<code>git reset HEAD</code>) nema <code>HEAD</code> verziju iz koje bi obnovio indeks.
+Iz korena projekta sadržaj indeksa možemo ukloniti sa:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git rm -r --cached .
+</code></pre>
+</div>
+
+<p class="attention">
+<b>Napomena</b>: Fajlovi ostaju u radnom stablu. Posle prvog commit-a ista komanda
+priprema uklanjanje svih praćenih fajlova iz naredne verzije, pa je ne koristiti
+kao opšti način poništavanja pripreme za commit.
+</p>
+</section>
+<section id="slide-4-9">
+<h3 id="4-9"><span class="section-number-3">4.9.</span> Odustajanje od praćenja fajla</h3>
+<ul>
+<li><code>.gitignore</code> ne utiče na fajlove koji se već prate.</li>
+<li><p>
+Da prestanemo da pratimo fajl, a zadržimo lokalnu kopiju, uklanjamo ga iz
+indeksa i dodajemo njegovu putanju u <code>.gitignore</code>:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >  $ git rm --cached config.local
+  # Zatim dodati /config.local u .gitignore i commit-ovati promene.
+</code></pre>
+</div></li>
+
+<li>Commit beleži uklanjanje fajla iz nove verzije, ne iz prethodne istorije.
+Posle integracije tog commit-a u drugim klonovima njihova čista, praćena
+kopija biće uklonjena; lokalnu konfiguraciju prethodno treba sačuvati.</li>
+
+</ul>
+
+</section>
+<section>
+
+<ul>
+<li>Za lokalnu konfiguraciju pratiti <code>config.example</code> kao šablon, a
+<code>config.local</code> ignorisati. Svaki član tima kreira svoju lokalnu kopiju.</li>
+<li>Tajne ne čuvati u repozitorijumu; koristiti promenljive okruženja ili sistem
+za čuvanje tajni. Ako je tajna već objavljena, opozvati je ili promeniti.</li>
+<li><code>git update-index --assume-unchanged</code> je lokalna optimizacija provere
+izmena, a ne prestanak praćenja. Ne prenosi se u druge klonove i nije
+pouzdan način ignorisanja lokalnih izmena praćenog konfiguracionog fajla.</li>
+
+</ul>
+</section>
+<section id="slide-4-10">
+<h3 id="4-10"><span class="section-number-3">4.10.</span> Trajno beleženje - <i>commit</i></h3>
+<ul>
+<li><p>
+Promena se trajno beleži sa:
+</p>
+
+<pre>
+  $ git commit
+</pre>
+
+<p>
+Potrebno je zatim uneti log poruku. Preporuka je da se u prvom redu unese
+skraćena verzija, ostavi prazan red, a zatim unese duža verzija poruke.
+</p></li>
+
+<li><p>
+Ukoliko indeks nije pripremljen može se koristiti prečica:
+</p>
+
+<pre>
+  $ git commit -a
+</pre>
+
+<p>
+Koja pre commit-a smešta u indeks sve modifikovane/obrisane fajlove. Novi
+fajlovi ne ulaze u indeks.
+</p></li>
+
+</ul>
+</section>
+<section id="slide-4-11">
+<h3 id="4-11"><span class="section-number-3">4.11.</span> Pregled istorije</h3>
+<ul>
+<li><p>
+Istorija se može pregledati sa komandom:
+</p>
+
+<pre>
+  $ git log
+</pre></li>
+
+<li><p>
+Grafički pregled istorije se dobija sa
+</p>
+
+<pre>
+  $ gitk
+</pre>
+
+<p>
+za tekuću granu, ili
+</p>
+
+<pre>
+  $ gitk --all
+</pre>
+
+<p>
+za sve grane.
+</p></li>
+
+</ul>
+</section>
+<section id="slide-4-12">
+<h3 id="4-12"><span class="section-number-3">4.12.</span> Premeštanje fajlova, promena imena</h3>
+<p>
+Premeštanje fajlova i promena imena može da se obavi na sledeći način:
+</p>
+
+<pre>
+$ git mv staroime novoime
+</pre>
+
+<p>
+ali pošto git ne vodi informacije o premeštanjima i promenama imena fajlova već
+koristi heuristiku koja to obavlja post-festum, možemo koristiti i alate
+operativnog sistema za premeštanje i promene imena, a zatim sve promene dodati
+sa:
+</p>
+
+<pre>
+$ git add -A
+</pre>
+
+<p>
+Git će detektovati premeštene fajlove čak i u slučaju da su usput u izvesnoj
+meri promenjenog sadržaja.
+</p>
+</section>
+<section id="slide-4-13">
+<h3 id="4-13"><span class="section-number-3">4.13.</span> Privremeno &ldquo;sklanjanje&rdquo; lokalnih izmena</h3>
+<ul>
+<li>Usred rada stiže zahtev za hitnu ispravku na drugoj grani.</li>
+<li><code>stash</code> privremeno čuva lokalne izmene i omogućava promenu grane.</li>
+
+</ul>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git stash push -u -m "Rad pre hitne ispravke"
+$ git switch hitna_ispravka  # Postojeća grana
+# Izmene, testiranje, git add i git commit
+$ git switch -             # Povratak na prethodnu granu
+$ git stash pop
+</code></pre>
+</div>
+
+<ul>
+<li>Podrazumevano se čuvaju izmene praćenih fajlova; <code>-u</code> uključuje i nepraćene,
+ali ne ignorisane fajlove. <code>pop</code> može izazvati konflikt; tada stash ostaje.</li>
+<li><code>git stash list</code> prikazuje sačuvane izmene. <code>apply</code> ih primenjuje bez
+uklanjanja, a <code>pop</code> ih posle uspešne primene uklanja iz stash liste.</li>
+<li>Za istovremen rad bez sklanjanja izmena možemo koristiti <code>worktree</code>.</li>
+
+</ul>
+</section>
+<section id="slide-4-14">
+<h3 id="4-14"><span class="section-number-3">4.14.</span> Više radnih stabala — worktree</h3>
+<ul>
+<li>Jedan repozitorijum može imati više radnih stabala u različitim direktorijumima.</li>
+<li>Dele objektnu bazu, lokalne grane i remote-tracking reference.</li>
+<li>Svako ima svoj <code>HEAD</code>, indeks i radne fajlove. Nepotvrđene izmene ostaju
+u svom radnom stablu; <code>commit</code> i <code>push</code> ostaju eksplicitne operacije.</li>
+<li>Ista grana podrazumevano ne može biti aktivna u dva radna stabla.</li>
+
+</ul>
+
+
+<div id="orgd9cbadc" class="figure">
+<p><img src="./images/worktrees.svg" alt="worktrees.svg" class="org-svg" style="height: 320px;" />
+</p>
+</div>
+</section>
+<section id="slide-4-15">
+<h3 id="4-15"><span class="section-number-3">4.15.</span> Worktree — hitna ispravka bez prekida rada</h3>
+<p>
+Iz postojećeg repozitorijuma, bez sklanjanja tekućih izmena:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git fetch origin
+$ git worktree add --no-track -b hotfix/login ../projekat-hotfix origin/main
+$ git -C ../projekat-hotfix status
+# U ../projekat-hotfix izmeniti src/login.py i pokrenuti testove
+$ git -C ../projekat-hotfix add src/login.py
+$ git -C ../projekat-hotfix commit -m "Fix login validation"
+$ git -C ../projekat-hotfix push -u origin hotfix/login
+</code></pre>
+</div>
+
+<p>
+<code>-C</code> zadaje direktorijum u kome Git izvršava komandu. Novo radno stablo je
+na novoj grani <code>hotfix/login</code>, zasnovanoj na upravo preuzetom <code>origin/main</code>.
+<code>--no-track</code> izbegava vezivanje za <code>origin/main</code>; prvi <code>push -u</code> postavlja
+upstream na objavljenu <code>origin/hotfix/login</code> granu.
+</p>
+</section>
+<section id="slide-4-16">
+<h3 id="4-16"><span class="section-number-3">4.16.</span> Worktree — pregled i uklanjanje</h3>
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git worktree list
+# Posle završetka rada i integracije ispravke
+$ git worktree remove ../projekat-hotfix
+</code></pre>
+</div>
+
+<ul>
+<li><code>remove</code> podrazumevano zahteva čisto radno stablo, bez nepraćenih fajlova.
+Uklanja direktorijum i njegove worktree metapodatke, ali ne briše granu.</li>
+<li>Za premeštanje koristiti <code>git worktree move</code>, a ne ručno pomeranje foldera.</li>
+<li>Ako je folder ručno obrisan, <code>git worktree prune</code> čisti zaostale metapodatke;
+ne služi za brisanje postojećih radnih stabala.</li>
+<li>U povezanom radnom stablu <code>.git</code> je fajl koji upućuje na njegove metapodatke,
+a ne kopija celog <code>.git</code> direktorijuma.</li>
+
+</ul>
+</section>
+<section id="slide-4-17">
+<h3 id="4-17"><span class="section-number-3">4.17.</span> Stash, worktree ili novi klon?</h3>
+<ul>
+<li><code>stash</code>: kratak prekid rada i povratak u isti direktorijum.</li>
+<li><code>worktree</code>: paralelan rad, review druge grane ili testiranje stare verzije,
+uz zajedničku istoriju i reference.</li>
+<li>Novi klon: nezavisna kopija objektne baze, lokalnih referenci i konfiguracije.</li>
+
+</ul>
+
+<p class="attention">
+<b>Napomena</b>: Worktree nije sandbox ni nezavisna rezervna kopija. Zavisnosti,
+virtuelna okruženja i build artefakti mogu zahtevati zasebno podešavanje.
+Podrška za submodule scenarije ima ograničenja; više radnih stabala
+superprojekta sa submodule-ima nije preporučena kombinacija.
+</p>
+
+<p class="footer" style="clear: both;">
+<a href="https://git-scm.com/docs/git-worktree" class="footer" style="clear: both;">Git dokumentacija: git worktree</a>
+</p>
+</section>
+<section id="slide-4-18">
+<h3 id="4-18"><span class="section-number-3">4.18.</span> Revizije</h3>
+<ul>
+<li>Revizije imenuju <i>commit</i> objekat.</li>
+<li>U SHA-1 repozitorijumu identifikator objekta ima 160 bita (20 bajtova),
+prikazanih kao 40 heksadekadnih znakova. Na primer
+<code>dae86e1950b1277e545cee180551750029cfe735</code>.</li>
+<li>Može se koristiti skraćena verzija ako je jednoznačna, na primer <code>dae86e</code>.</li>
+<li>Git podržava i SHA-256 repozitorijume sa identifikatorima od 256 bita
+(32 bajta, 64 heksadekadna znaka). Podršku drugih alata i hosting servisa
+treba proveriti; primeri ovde koriste SHA-1.</li>
+<li>Mogu se koristiti simbolička imena grana i oznaka (reference). Na primer,
+<code>main</code>, <code>heads/main</code>, <code>refs/heads/main</code>, <code>refs/remotes/origin/main</code>,
+<code>HEAD</code>, <code>ORIG_HEAD</code> itd.</li>
+<li>Referenca sa sufiksom <code>@</code> i vremenskom odrednicom u zagradama. Na primer,
+<code>HEAD@{yesterday}</code>, <code>main@{1 week ago}</code>, <code>moja_grana@{2011-03-17 17:00:00}</code>.</li>
+<li>Referenca sa sufiksom <code>@</code> i celim brojem <code>n</code> u zagradama označava vrednost
+reference <code>n</code> promena unazad. Na primer, <code>main@{3}</code>, <code>moja_grana@{1}</code>. Ako
+se referenca izostavi uzima se tekuća grana.</li>
+
+</ul>
+
+</section>
+<section>
+
+<ul>
+<li>Revizija praćena znakom <code>^</code> iza koje je opciono naveden ceo broj <code>n</code>. Označava
+n-ti roditeljski commit date revizije. Na primer <code>HEAD^</code>, <code>main^^</code>,
+<code>v1.5.1^2</code>. Ako se n izostavi podrazumeva se 1.</li>
+<li>Revizija praćena znakom <code>~</code> iza koje je opciono naveden ceo broj <code>n</code>. Označava
+n-ti predak do koga se stiže preko prvog roditelja. Na primer <code>main~</code>.</li>
+<li>Za detalje videti <a href="http://schacon.github.com/git/gitrevisions.html">http://schacon.github.com/git/gitrevisions.html</a></li>
+
+</ul>
+</section>
+</section>
+<section>
+<section id="slide-5">
+<h2 id="5"><span class="section-number-2">5.</span> Grane (<i>Branches</i>)</h2>
+<div class="outline-text-2" id="text-5">
+</div>
+</section>
+<section id="slide-5-1">
+<h3 id="5-1"><span class="section-number-3">5.1.</span> Grane – Branches</h3>
+<ul>
+<li>Grane su alternativni tokovi razvoja.</li>
+<li>Kreiranje grana kod Git-a je jednostavno i brzo tako da se ohrabruje njihovo
+često kreiranje (npr. za svaki <i>feature</i>, <i>bugfix</i> i sl.).</li>
+<li>Glavna grana je konvencija projekta. Ovde se zove <code>main</code>, ali može imati
+drugo ime. Grana postaje referenca na commit tek kada taj commit postoji.</li>
+
+</ul>
+</section>
+<section id="slide-5-2">
+<h3 id="5-2"><span class="section-number-3">5.2.</span> Vrste grana</h3>
+<ul>
+<li><i>Lokalne grane</i> su reference pod <code>refs/heads/</code>; na njima radimo commit-e.</li>
+<li><i>Tracking grana</i> je lokalna grana sa podešenom <i>upstream</i> granom, najčešće
+odgovarajućom remote-tracking referencom. Nije zaseban tip Git objekta.</li>
+<li><i>Remote-tracking reference</i>, npr. <code>origin/main</code>, lokalno beleže poslednje
+poznato stanje udaljenih grana. Ažuriraju se pri komunikaciji sa serverom,
+npr. operacijom <code>fetch</code>; nisu neposredan prikaz trenutnog stanja servera.</li>
+
+</ul>
+</section>
+<section id="slide-5-3">
+<h3 id="5-3"><span class="section-number-3">5.3.</span> Kako to sve izgleda u repozitorijumu</h3>
+
+<div id="orga0bac78" class="figure">
+<p><img src="./images/DAG.svg" alt="DAG.svg" class="org-svg" style="height: 500px;" />
+</p>
+</div>
+
+<ul style="font-size: 80%;">
+<li>grane su reference(<i>refs</i>) na poslednji <i>commit</i> alternativnog toka.</li>
+<li><code>nova_grana</code> je lokalna grana na kojoj se radno stablo trenutno nalazi (<code>HEAD</code>
+pokazuje na ovu granu).</li>
+<li><code>origin/master</code> i <code>origin/udaljena_grana</code> su <i>remote tracking</i> reference
+udaljenog repozitorijuma <code>origin</code>.</li>
+<li><code>master</code> je na ovoj starijoj ilustraciji lokalna grana koja prati
+<code>origin/master</code>. U novim primerima istu ulogu ima <code>main</code>.</li>
+
+</ul>
+</section>
+<section id="slide-5-4">
+<h3 id="5-4"><span class="section-number-3">5.4.</span> Grane i operacije</h3>
+
+<div id="org258d57d" class="figure">
+<p><img src="./images/branches-SO.png" alt="branches-SO.png" />
+</p>
+</div>
+
+<p class="footer" style="clear: both;">
+<a href="http://stackoverflow.com/questions/25786808/how-many-types-of-branches-exist-in-git" class="footer" style="clear: both;">http://stackoverflow.com/questions/25786808/how-many-types-of-branches-exist-in-git</a>
+</p>
+</section>
+<section id="slide-5-5">
+<h3 id="5-5"><span class="section-number-3">5.5.</span> Kreiranje grane</h3>
+<p>
+Kreiranje nezavisne lokalne grane:
+</p>
+
+<pre>
+$ git branch mojagrana 
+</pre>
+
+<p>
+Kreiranje grane koja prati udaljenu (<i>tracking branch</i>) Udaljena grana je u
+lokalnom repozitorijumu predstavljena kao <code>&lt;udaljeni repo&gt;/&lt;ime grane&gt;</code>. Na
+primer <code>origin/udaljenagrana</code>.
+</p>
+
+<pre>
+$ git branch -t origin/udaljenagrana
+</pre>
+
+<p>
+Prethodni primer će kreirati tracking granu koja se zove kao i udaljena
+(<code>udaljenagrana</code>). Ako želimo da kreiramo tracking granu koja se zove drugačije
+radimo:
+</p>
+
+<pre>
+$ git branch mojagrana -t origin/udaljenagrana
+</pre>
+</section>
+<section id="slide-5-6">
+<h3 id="5-6"><span class="section-number-3">5.6.</span> Informacije o granama</h3>
+<p>
+Spisak lokalnih grana, sa <code>*</code> označena tekuća:
+</p>
+
+<pre>
+$ git branch
+  * main
+  moja_grana
+</pre>
+
+<p>
+Spisak lokalnih i <i>remote tracking</i> grana:
+</p>
+
+<pre>
+$ git branch -a 
+</pre>
+
+<p>
+Spisak <i>remote tracking</i> grana:
+</p>
+
+<pre>
+$ git branch -r
+</pre>
+
+<p>
+Spisak lokalnih grana i njihovih <i>upstream</i> grana:
+</p>
+
+<pre>
+$ git branch -vv
+</pre>
+</section>
+<section id="slide-5-7">
+<h3 id="5-7"><span class="section-number-3">5.7.</span> Prelazak između grana</h3>
+<ul>
+<li>Promena grane podrazumeva izmenu radnog stabla tako da odgovara verziji sa
+grane.</li>
+<li><p>
+Grana se menja komandom <code>switch</code> na sledeći način:
+</p>
+
+<pre>
+  $ git switch moja_grana
+  Switched to branch ’moja_grana’
+  $ git switch main
+  Switched to branch ’main’
+</pre>
+
+<div class="note" id="orgcecaeff">
+<p>
+Starija komanda <code>checkout</code> objedinjuje prelazak između grana i vraćanje
+fajlova. U primerima koristimo jasnije razdvojene <code>switch</code> i <code>restore</code>.
+Pre promene grane Git odbija operaciju ako bi pregazio lokalne izmene;
+promene koje ne smetaju može preneti u drugo radno stanje.
+</p>
+
+</div></li>
+
+</ul>
+
+</section>
+<section>
+
+<ul>
+<li><p>
+Ako želimo da kreiramo novu granu i pređemo na nju:
+</p>
+
+<pre>
+  $ git switch -c moja_grana
+  Switched to a new branch ’moja_grana’
+</pre></li>
+
+<li><p>
+A ako je novokreirana grana <i>tracking</i>:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >  $ git switch --track origin/udaljena_grana
+  
+  # Ili ako želimo posebno ime
+  $ git switch -c moja_grana --track origin/udaljena_grana
+</code></pre>
+</div></li>
+
+</ul>
+</section>
+<section id="slide-5-8">
+<h3 id="5-8"><span class="section-number-3">5.8.</span> Pregled stare verzije — detached HEAD</h3>
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git switch --detach v1.0
+# Pregled koda ili testiranje označene verzije
+$ git switch -
+</code></pre>
+</div>
+
+<ul>
+<li>U detached stanju <code>HEAD</code> direktno upućuje na commit, a ne na granu.</li>
+<li>Ako tu napravimo commit-e koje želimo da sačuvamo, pre odlaska kreiramo
+granu sa <code>git switch -c eksperiment</code>.</li>
+<li><code>git switch -</code> vraća na prethodno aktivnu granu ili detached poziciju.</li>
+
+</ul>
+</section>
+<section id="slide-5-9">
+<h3 id="5-9"><span class="section-number-3">5.9.</span> Brisanje lokalnih grana</h3>
+<p>
+Brisanje lokalne grane:
+</p>
+
+<pre>
+$ git branch -d grana_za_brisanje
+</pre>
+
+<p>
+Prethodna komanda proverava da li je grana potpuno spojena u svoju
+<i>upstream</i> granu, ili u <code>HEAD</code> ako upstream nije podešen. Ako nije, odbija
+brisanje radi zaštite commit-a koji bi mogli ostati bez reference.
+</p>
+
+<p>
+Brisanje grane ne briše odmah njene commit-e. Oni mogu ostati dostupni preko
+drugih referenci ili reflog-a. Tek kada više nisu zaštićeni, mogu biti uklonjeni
+održavanjem repozitorijuma, uz odgovarajuće rokove čuvanja.
+</p>
+
+<p>
+Ako smo sigurni da želimo da obrišemo nespojenu granu to radimo sa:
+</p>
+
+<pre>
+$ git branch -D grana_za_brisanje
+</pre>
+</section>
+<section id="slide-5-10">
+<h3 id="5-10"><span class="section-number-3">5.10.</span> Slanje promena u drugi repozitorijum</h3>
+<p>
+Slanje promena na <i>upstream</i> granu se radi sa:
+</p>
+
+<pre>
+$ git push
+</pre>
+
+<p>
+Objavljivanje/kreiranje grane na udaljenom repozitorijumu se radi na sledeći
+način:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git push origin moja_grana
+$ git push -u origin moja_grana    # sa podešavanjem upstream grane
+</code></pre>
+</div>
+
+<p>
+Ili ako želite da se na udaljenom repo-u zove drugačije:
+</p>
+
+<pre>
+$ git push origin moja_grana:super_grana
+</pre>
+
+<p>
+Ili ako želite da pošaljete sve grane (npr. <i>push</i> u prazan repo):
+</p>
+
+<pre>
+$ git push --all origin # ili...
+$ git push origin '*:*'
+</pre>
+</section>
+<section id="slide-5-11">
+<h3 id="5-11"><span class="section-number-3">5.11.</span> Slanje promena u drugi repozitorijum</h3>
+<p>
+A ako želimo da lokalne grane ujedno postanu tracking za upravo objavljene grane:
+</p>
+
+<pre>
+$ git push -u --all origin
+</pre>
+
+<p>
+Naravno preduslov je da je <code>origin</code> udaljeni repozitorijum podešen.
+</p>
+</section>
+<section id="slide-5-12">
+<h3 id="5-12"><span class="section-number-3">5.12.</span> Podrazumevano slanje promena</h3>
+<ul>
+<li>U uobičajenom toku sa istim serverom za preuzimanje i slanje, podrazumevani
+<code>push.default=simple</code> šalje tekuću granu na istoimenu upstream granu.</li>
+<li>Ako upstream nije podešen ili se ime razlikuje, Git traži eksplicitnu odluku.
+Prvo objavljivanje možemo obaviti sa:</li>
+
+</ul>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git push -u origin moja_grana
+</code></pre>
+</div>
+
+<ul>
+<li><code>-u</code> povezuje lokalnu granu sa odgovarajućom remote-tracking referencom;
+naredni <code>git push</code> i <code>git pull</code> mogu koristiti to podešavanje.</li>
+<li>Za posebno mapiranje koristiti eksplicitni refspec, npr.
+<code>git push origin moja_grana:super_grana</code>, umesto menjanja podrazumevanog
+ponašanja za sve projekte.</li>
+
+</ul>
+</section>
+<section id="slide-5-13">
+<h3 id="5-13"><span class="section-number-3">5.13.</span> Podešavanje veze sa udaljenim repozitorijumom</h3>
+<p>
+Prethodne komande su podrazumevale da je udaljeni repozitorijum sa imenom <code>origin</code>
+već podešen. Ukoliko je lokalni repozitorijum nastao kloniranjem udaljenog ovo
+jeste tako, ali ukoliko nije (na primer, hoćemo da uradimo <code>push</code> u prazan
+centralni repozitorijum) možemo kreirati vezu na sledeći način:
+</p>
+
+<pre>
+$ git remote add origin https://puppet.ftn.uns.ac.rs/rks/timX/git
+</pre>
+
+<p>
+A zatim se mogu izlistati svi udaljeni repozitorijumi sa:
+</p>
+
+<pre>
+$ git remote
+</pre>
+
+<p>
+Ili se mogu prikazati detalji određenog repozitorijuma, zajedno sa granama koje
+se prate sa:
+</p>
+
+<pre>
+$ git remote show origin
+</pre>
+</section>
+<section id="slide-5-14">
+<h3 id="5-14"><span class="section-number-3">5.14.</span> Brisanje udaljenih grana</h3>
+<p>
+Brisanje grane u udaljenom repozitorijumu se može uraditi na sledeći način:
+</p>
+
+<pre>
+$ git push origin :udaljena_grana
+</pre>
+
+<p>
+ili u novijim verzijama:
+</p>
+
+<pre>
+$ git push origin --delete udaljena_grana
+</pre>
+</section>
+<section id="slide-5-15">
+<h3 id="5-15"><span class="section-number-3">5.15.</span> Poređenje grana (<i>commit</i>-a)</h3>
+<p>
+Da bi videli koji fajlovi su promenjeni između dve grane uz ignorisanje
+<i>whitespace</i> karaktera (<code>-w</code>):
+</p>
+
+<pre>
+$ git diff -w --name-status main..integration
+</pre>
+
+<p>
+Da vidimo promene između vrhova dve grane:
+</p>
+
+<pre>
+$ git diff main..integration | kompare -
+</pre>
+
+<p>
+Da vidimo vizuelno sve izmene nad fajlovima u folderu <code>src</code>:
+</p>
+
+<pre>
+$ git diff -w --diff-filter=M main..integration src/ | kompare -
+</pre>
+
+<p>
+Šta imamo na <code>integration</code> što nije uključeno na <code>main</code> (<i>tri tačke!</i>):
+</p>
+
+<pre>
+$ git diff main...integration | kompare -
+</pre>
+
+<p>
+Poređenje možemo obaviti između bilo koja dva <i>commit</i>-a (po <i>hash</i> <i>id</i>-u).
+</p>
+</section>
+</section>
+<section>
+<section id="slide-6">
+<h2 id="6"><span class="section-number-2">6.</span> Spajanje grana (<i>merging</i>)</h2>
+<div class="outline-text-2" id="text-6">
+</div>
+</section>
+<section id="slide-6-1">
+<h3 id="6-1"><span class="section-number-3">6.1.</span> Spajanje grana – <i>merge</i></h3>
+
+<div id="org7b7cfee" class="figure">
+<p><img src="./images/merge.png" alt="merge.png" />
+</p>
+</div>
+
+</section>
+<section>
+
+<ul>
+<li><p>
+Komanda <code>pull</code> preuzima promene (<code>fetch</code>), a zatim ih integriše prema
+izabranom postupku i konfiguraciji: fast-forward, merge ili rebase.
+</p>
+
+<pre>
+  $ git pull
+</pre></li>
+
+<li><p>
+A možemo spajanje obaviti i eksplicitno. Na primer:
+</p>
+
+<pre>
+  $ git fetch
+  $ git merge origin/main
+</pre></li>
+
+<li><code>fetch</code> će pokupiti promene sa udaljenog repozitorijuma ali neće automatski
+obaviti spajanje na tekuću <i>tracking granu</i>.</li>
+<li><code>merge</code> obavlja spajanje. Kod fast-forward-a samo pomera vrh grane; inače,
+ako nema konflikta, podrazumevano pravi merge commit. Opcija <code>--no-commit</code>
+zaustavlja kreiranje merge commit-a, ali ne zaustavlja fast-forward.</li>
+<li>Ako dođe do konflikta potrebno ga je razrešiti ručno i zatim dodati promenu i
+uraditi <code>commit</code>.</li>
+
+</ul>
+</section>
+<section id="slide-6-2">
+<h3 id="6-2"><span class="section-number-3">6.2.</span> <i>Fetch</i>, pregled, pa integracija</h3>
+<p>
+Na lokalnoj <code>main</code> grani, sa čistim radnim stablom:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git switch main
+$ git fetch origin
+$ git log --oneline --graph --decorate --all
+$ git merge --ff-only origin/main
+</code></pre>
+</div>
+
+<ul>
+<li><code>fetch</code> ažurira lokalne informacije o serveru, bez promene tekuće grane
+i radnih fajlova. <code>origin/main</code> nije isto što i lokalna <code>main</code> grana.</li>
+<li><code>--ff-only</code> pomera vrh samo ako nema divergentne istorije. U suprotnom
+odbija operaciju, bez automatskog izbora merge-a ili rebase-a.</li>
+
+</ul>
+</section>
+<section id="slide-6-3">
+<h3 id="6-3"><span class="section-number-3">6.3.</span> <i>Pull</i> - eksplicitan izbor postupka</h3>
+<p>
+Sledeće komande su alternative, ne koraci koje izvršavamo redom:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git pull --ff-only    # Samo fast-forward; odbija divergentnu istoriju
+$ git pull --rebase     # Ponovo primenjuje lokalne commit-e na preuzetu osnovu
+$ git pull --no-rebase  # Merge; fast-forward kada je moguć
+</code></pre>
+</div>
+
+<p>
+Da <code>pull</code> pri razilaženju istorija ne bi automatski pravio <i>merge commit</i> ili
+pokretao <code>rebase</code>, možemo ga u ovom repozitorijumu ograničiti na <i>fast-forward</i>:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git config pull.ff only
+</code></pre>
+</div>
+
+<p>
+Kod divergencije prvo pregledati istoriju, pa eksplicitno izabrati merge ili
+rebase u skladu sa dogovorom tima. Ne rešavati odbijeni <code>pull</code> nasumičnim <code>reset
+--hard</code> ili prinudnim push-em.
+</p>
+</section>
+<section id="slide-6-4">
+<h3 id="6-4"><span class="section-number-3">6.4.</span> Spajanje grana – strategije</h3>
+<ul>
+<li>Strategija se bira opcijom <code>-s</code>; opcije izabrane strategije zadaju se sa <code>-X</code>.</li>
+<li>Podrazumevana strategija za spajanje dve grane je <code>ort</code> (od Git-a 2.34).
+U Git-u 2.50 i novijem <code>recursive</code> je drugo ime za <code>ort</code>.</li>
+<li><code>git merge -X ours druga_grana</code> favorizuje našu verziju konfliktnih delova,
+ali zadržava nekonfliktne izmene druge grane. <code>-X theirs</code> radi obrnuto.</li>
+<li><code>git merge -s ours druga_grana</code> pravi merge commit čije je stablo jednako
+našem: sadržaj druge grane se u celini zanemaruje.</li>
+<li>Ne postoji strategija <code>-s theirs</code>. Opcije za automatski izbor strane ne
+zamenjuju pregled rezultata i testiranje.</li>
+
+</ul>
+</section>
+<section id="slide-6-5">
+<h3 id="6-5"><span class="section-number-3">6.5.</span> Spajanje grana – <i>fast-forward merge</i></h3>
+<p>
+Ukoliko je vrh tekuće grane predak vrha grane koju spajamo, Git podrazumevano
+radi <i>fast-forward</i>: pomera referencu tekuće grane na noviji commit, bez
+kreiranja merge commit-a.
+</p>
+
+
+<div id="orgafe863a" class="figure">
+<p><img src="./images/Merge-ff.svg" alt="Merge-ff.svg" class="org-svg" />
+</p>
+</div>
+</section>
+<section id="slide-6-6">
+<h3 id="6-6"><span class="section-number-3">6.6.</span> Spajanje grana – <i>no fast-forward merge</i></h3>
+<p>
+Ukoliko se želi zadržati informacija o tome da je postojao alternativni tok
+(grana) može se proslediti parametar <code>--no-ff</code> čime se merge obavlja na klasičan
+način.
+</p>
+
+
+<div id="orga9f39ac" class="figure">
+<p><img src="./images/Merge-no-ff.svg" alt="Merge-no-ff.svg" class="org-svg" />
+</p>
+</div>
+</section>
+<section id="slide-6-7">
+<h3 id="6-7"><span class="section-number-3">6.7.</span> Spajanje grana – <i>rebase</i></h3>
+<p>
+Drugi mehanizam spajanja promena sa druge grane je <i>rebase</i>.
+</p>
+
+
+<div id="orgc8d7acf" class="figure">
+<p><img src="./images/Merge-rebase.svg" alt="Merge-rebase.svg" class="org-svg" style="height: 600px;" />
+</p>
+</div>
+
+<p class="attention">
+<b>Važno</b>: <code>rebase</code> menja identifikatore ponovo primenjenih commit-a. Ne
+prepisivati istoriju koju drugi koriste kao osnovu bez eksplicitnog dogovora.
+Za već integrisanu deljenu istoriju uobičajeno koristiti <code>revert</code>.
+</p>
+</section>
+<section id="slide-6-8">
+<h3 id="6-8"><span class="section-number-3">6.8.</span> Preuzimanje pojedinačnih <i>commit</i>-a – <i>cherry-pick</i></h3>
+<p>
+Ukoliko je potrebno preuzeti pojedinačnu promenu (<i>commit</i>) i primeniti je na
+tekuću granu koristi se komanda <code>cherry-pick</code>.
+</p>
+
+<p>
+Primeri:
+</p>
+
+<ul>
+<li><p>
+Preuzmi commit main na tekući `HEAD`
+</p>
+
+<pre>
+  $ git cherry-pick main
+</pre></li>
+
+<li><p>
+Preuzmi <i>commit main</i> ali edituj <i>commit</i> log poruku
+</p>
+
+<pre>
+  $ git cherry-pick -e main
+</pre></li>
+
+<li><p>
+Preuzmi <i>commit</i> <code>7f546d</code> u WT i index
+</p>
+
+<pre>
+  $ git cherry-pick -n 7f546d
+</pre></li>
+
+<li><p>
+Preuzmi 5-ti i treći <i>commit</i> od kraja <i>main</i> grane
+</p>
+
+<pre>
+  $ git cherry-pick main~4 main~2
+</pre></li>
+
+</ul>
+</section>
+<section id="slide-6-9">
+<h3 id="6-9"><span class="section-number-3">6.9.</span> Razrešavanje konflikta</h3>
+<ul>
+<li><p>
+Konflikti će biti označeni odgovarajućim markerima unutar tekstualnih fajlova.
+</p>
+
+<pre>
+  &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD:file.txt
+  Hello world
+  =======
+  Goodbye
+  &gt;&gt;&gt;&gt;&gt;&gt;&gt; 77976da35a11db4580b80ae27e8d65caf5208086:file.txt
+</pre></li>
+
+<li><p>
+Konflikt razrešavamo ručnom ispravkom fajla u kome je nastao i dodavanjem u indeks:
+</p>
+
+<pre>
+  $ git add file.txt
+  $ git commit
+</pre></li>
+
+</ul>
+</section>
+<section id="slide-6-10">
+<h3 id="6-10"><span class="section-number-3">6.10.</span> Razrešavanje konflikta</h3>
+<ul>
+<li>Kod konflikta <code>git diff</code> prikazuje kombinovani diff, a ne neposredno sve
+tri izvorne verzije. Verzije možemo pregledati sa <code>git show :1:file.txt</code>
+(zajednički predak, ako postoji), <code>:2:file.txt</code> (ours) i <code>:3:file.txt</code> (theirs).</li>
+<li><p>
+Razrešenje preuzimanjem cele naše ili druge verzije fajla obavljamo sa:
+</p>
+
+<pre>
+  $ git restore --ours file.txt
+  $ git restore --theirs file.txt
+</pre>
+
+<p>
+posle čega je potrebno uraditi <code>add</code>.
+</p></li>
+
+<li>Kod rebase-a <code>ours</code> označava novu osnovu zajedno sa već ponovo primenjenim
+commit-ima, dok <code>theirs</code> označava verziju iz originalnog commit-a koji se
+trenutno ponovo primenjuje.</li>
+
+<li><p>
+Od spajanja možemo odustati sa:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >  $ git merge --abort
+</code></pre>
+</div></li>
+
+</ul>
+
+</section>
+<section>
+
+<p>
+Posle razrešenja konflikta i <code>git add</code> nastavljamo odgovarajuću operaciju
+(jedna od sledećih komandi, zavisno od započete operacije):
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git merge --continue
+$ git rebase --continue
+$ git cherry-pick --continue
+$ git revert --continue
+</code></pre>
+</div>
+
+<p>
+Za odustajanje koristiti odgovarajuću komandu sa <code>--abort</code>. Pre početka
+integracije sačuvati lokalne izmene: <code>--abort</code> nije rezervna kopija i ne može
+uvek da rekonstruiše ranije nepotvrđene izmene.
+</p>
+</section>
+</section>
+<section>
+<section id="slide-7">
+<h2 id="7"><span class="section-number-2">7.</span> Razmena promena</h2>
+<div class="outline-text-2" id="text-7">
+</div>
+</section>
+<section id="slide-7-1">
+<h3 id="7-1"><span class="section-number-3">7.1.</span> Razmena promena</h3>
+<ul>
+<li><p>
+Može se obavljati putem deljenog repozitorijuma:
+</p>
+
+<pre>
+   $ git pull ....
+   $ git fetch ....
+   $ git push ....
+</pre></li>
+
+<li><p>
+Putem lokalnog daemon-a:
+</p>
+
+<pre>
+   $ git daemon --export-all --base-path=.
+</pre>
+
+<p>
+Ili ako želimo i mogućnost <code>push</code> operacije:
+</p>
+
+<pre>
+   $ git daemon --export-all --enable=receive-pack --base-path=.
+</pre>
+
+<p class="attention">
+<b>Važno:</b> <code>git://</code> protokol nema autentifikaciju ni enkripciju. Omogućavanje
+<code>receive-pack</code> dopušta upis bez autentifikacije svakome ko može pristupiti
+serveru; ne koristiti ga kao uobičajen način timske saradnje. Za to koristiti
+SSH ili HTTPS. Za serverski repozitorijum tipično se koristi <i>bare</i> oblik; upis
+u aktivnu granu non-bare repozitorijuma podrazumevano se odbija.
+</p></li>
+
+</ul>
+
+</section>
+<section>
+
+<p>
+Ili upotrebom fajlova (mejlom, na prenosnom disku i sl.).
+</p>
+
+<ul>
+<li><p>
+Putem tzv. <i>bundle</i>-ova :
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >   # Izvoz svih referenci i objekata potrebnih za njihovu istoriju
+   $ git bundle create projekat.bundle --all
+   $ git bundle verify projekat.bundle
+
+   # Na drugom računaru: novi klon iz bundle fajla
+   $ git clone projekat.bundle projekat
+
+   # Ili preuzimanje grane u postojeći kompatibilan repozitorijum
+   $ git fetch /putanja/projekat.bundle main
+</code></pre>
+</div>
+
+<p>
+Bundle ne sadrži nepotvrđene izmene radnog stabla, indeks ni konfiguraciju.
+<code>fetch</code> preuzima istoriju, ali je ne integriše automatski u tekuću granu.
+</p></li>
+
+</ul>
+
+</section>
+<section>
+
+<ul>
+<li><p>
+Putem zakrpa (<i>patches</i>). U ovoj varijanti promena može da se prenosi između
+repozitorijuma sa različitom istorijom.
+</p>
+
+<p>
+Poslednjih <code>n</code> <i>commit</i>-a:
+</p>
+
+<pre>
+   $ git format-patch -n 
+</pre>
+
+<p>
+Promene na <code>main</code> grani
+</p>
+
+<pre>
+   $ git format-patch origin/main..main
+</pre>
+
+<p>
+Od poslednjeg <code>pull</code>-a i zatim primena na odredišni repozitorijum:
+</p>
+
+<pre>
+   $ git am *.patch
+</pre></li>
+
+</ul>
+</section>
+</section>
+<section>
+<section id="slide-8">
+<h2 id="8"><span class="section-number-2">8.</span> Ispravke grešaka</h2>
+<div class="outline-text-2" id="text-8">
+</div>
+</section>
+<section id="slide-8-1">
+<h3 id="8-1"><span class="section-number-3">8.1.</span> Ispravke grešaka</h3>
+<p>
+Imamo sledeće situacije:
+</p>
+
+<ul>
+<li>Uradili smo lokalne izmene ili smo izmenili indeks i želimo od tih promena da
+odustanemo.</li>
+<li>Uradili smo izmenu i primetili smo da smo pogrešili a izmenu još nismo poslali
+u udaljeni repozitorijum.</li>
+<li>Primetili smo da je izmena koja nije poslednja a poslata je u udaljeni
+repozitorijum neispravana.</li>
+<li>Izmena koja nije poslednja je neispravna ali još uvek nije poslata u udaljeni
+repozitorijum.</li>
+
+</ul>
+
+<p class="attention">
+<b>Važna napomena</b>: Ne prepisivati istoriju koju drugi koriste kao osnovu bez
+izričitog dogovora. Za ispravke na deljenoj glavnoj grani koristiti novi commit
+ili <code>revert</code>. Sopstvena objavljena review grana može se sređivati samo prema
+pravilima tima i uz pažljivo ažuriranje udaljene grane.
+</p>
+</section>
+<section id="slide-8-2">
+<h3 id="8-2"><span class="section-number-3">8.2.</span> <code>Restore</code>, <code>reset</code> i <code>revert</code> - različite namene</h3>
+<ul>
+<li><code>restore</code> vraća sadržaj izabranih fajlova u indeksu i/ili radnom stablu;
+ne pomera vrh grane.</li>
+<li><code>reset</code> sa revizijom pomera vrh grane, a zavisno od režima usklađuje indeks
+i radno stablo. Oblik sa putanjama menja samo indeks.</li>
+<li><code>revert</code> pravi novi commit koji poništava efekat ranijeg commit-a;
+pogodan je za ispravke u deljenoj istoriji.</li>
+
+</ul>
+
+<p>
+Za svakodnevno poništavanje pripreme i lokalnih izmena prvo koristiti
+<code>restore</code>. <code>reset</code> režime koristimo kada nameravamo da promenimo stanje grane.
+</p>
+</section>
+<section id="slide-8-3">
+<h3 id="8-3"><span class="section-number-3">8.3.</span> <code>Reset</code> - indeks, radno stablo i vrh grane</h3>
+<p>
+<code>reset</code> sa revizijom može da &ldquo;premota&rdquo; vrh tekuće grane na zadatu verziju
+(i <code>HEAD</code> koji prati tu granu), uz različit uticaj na indeks i radno stablo.
+</p>
+
+<p>
+Dovođenje index-a i radnog stabla na <code>HEAD</code> verziju. Posle ovoga <code>git diff
+[--cached]</code> komanda javlja da nema razlika.
+</p>
+
+<pre>
+$ git reset --hard HEAD
+</pre>
+
+<p class="attention">
+<b>Važno</b>: <code>--hard</code> odbacuje izmene praćenih fajlova u indeksu i radnom stablu.
+Može ukloniti i nepraćene fajlove ili direktorijume koji smetaju vraćanju
+praćenih putanja. Nepotvrđene izmene prethodno sačuvati; reflog ih ne čuva.
+</p>
+
+</section>
+<section>
+
+<p>
+Samo želimo da premotamo tekući <code>HEAD</code> jednu verziju unazad ali ne želimo da
+promenimo indeks i radno stablo. Promene obeležene za dodavanje ostaju.
+</p>
+
+<pre>
+$ git reset --soft HEAD^
+</pre>
+
+<p>
+Resetujemo indeks ali ne i radno stablo. Ovo je podrazumevano ponašanje
+(<code>--mixed</code> može da se izostavi).
+</p>
+
+<pre>
+$ git reset --mixed HEAD
+</pre>
+
+</section>
+<section>
+
+<p>
+Modifikuje lokalne fajlove kao i <code>--hard</code> ali ukoliko postoje lokalne promene one
+neće biti &ldquo;pregažene&rdquo; tj. fajlovi sa lokalnim promenama ostaju a ako bi morao
+biti promenjen onda se operacija prekida.
+</p>
+<pre>
+$ git reset --keep HEAD^
+</pre>
+
+<p class="forwardlink attention">
+<b>Napomena</b>: <code>reset</code> sa zadatom revizijom pomera vrh tekuće grane (ili sam
+<code>HEAD</code> u detached stanju). Prethodnu poziciju beleži u <code>ORIG_HEAD</code>, ali naredne
+operacije mogu prepisati tu vrednost. Novije pozicije referenci mogu se pronaći
+u lokalnom reflog-u dok njegovi zapisi i objekti nisu uklonjeni. Ni <code>ORIG_HEAD</code>
+ni reflog ne vraćaju proizvoljne nepotvrđene izmene izgubljene sa <code>--hard</code>.
+Videti <a href="#/slide-8-10" class="forwardlink">reflog sekciju</a>.
+</p>
+</section>
+<section id="slide-8-4">
+<h3 id="8-4"><span class="section-number-3">8.4.</span> Poništavanje lokalne promene nad proizvoljnim fajlom</h3>
+<p>
+Ukoliko želimo da odustanemo od promene proizvoljnog fajla radimo sledeće:
+</p>
+
+<ul>
+<li><p>
+Vraćanje na verziju iz indeksa:
+</p>
+
+<pre>
+  $ git restore readme.txt
+</pre></li>
+
+<li><p>
+Vraćanje indeksa i radnog fajla na verziju sa <code>HEAD</code>-a:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >  $ git restore --source=HEAD --staged --worktree readme.txt
+</code></pre>
+</div></li>
+
+</ul>
+
+<p class="attention">
+<b>Važno</b>: Ove komande odbacuju lokalni sadržaj. <code>git restore readme.txt</code>
+uzima sadržaj iz indeksa, ne nužno iz <code>HEAD</code>-a. Samo poništavanje pripreme,
+bez izmene radnog fajla, radi se sa <code>git restore --staged readme.txt</code>.
+</p>
+</section>
+<section id="slide-8-5">
+<h3 id="8-5"><span class="section-number-3">8.5.</span> Izmena poslednjeg <i>commit</i>-a</h3>
+<p>
+Ukoliko smo uradili commit a zatim primetili da smo nešto zaboravili, ili smo
+upisali pogrešnu log poruku možemo uraditi sledeće:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" ># Ovaj commit je pogrešan
+$ git commit 
+
+# Vršimo potrebne dorade i pripremamo ih u indeksu
+$ git add &lt;izmenjeni-fajlovi&gt;
+# Zamenjujemo poslednji commit novim
+$ git commit --amend 
+
+# Dobićemo mogućnost ažuriranja log poruke
+# ...što je vrlo slično sa sledećim:
+# Premotavamo se na verziju unazad
+$ git reset --soft HEAD^
+
+# ali indeks i radno stablo ne menjamo
+# ... obavljamo izmene ...
+# radimo commit sa log porukom prethodnog HEAD-
+$ git commit -c ORIG_HEAD
+# Dobićemo mogućnost da modifikujemo log poruku
+</code></pre>
+</div>
+</section>
+<section id="slide-8-6">
+<h3 id="8-6"><span class="section-number-3">8.6.</span> Poništavanje proizvoljne promene</h3>
+<p>
+Ukoliko želimo da poništimo efekat neke od promena iz istorije koristimo komandu
+revert:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git revert &lt;verzija&gt;
+# Ako nema konflikta, revert podrazumevano već pravi commit.
+# Ako nastane konflikt, razrešavamo ga, pa nastavljamo:
+$ git add &lt;razreseni-fajlovi&gt;
+$ git revert --continue
+# Ili odustajemo sa: git revert --abort
+</code></pre>
+</div>
+</section>
+<section id="slide-8-7">
+<h3 id="8-7"><span class="section-number-3">8.7.</span> Izmena istorije</h3>
+<p class="attention">
+<b>Napomena</b>: Ovo se radi samo sa lokalnim granama, izmenama na tracking granama
+koje još nisu poslate na udaljeni repozitorijum, ili u dogovoru sa ostatkom
+tima!!!
+</p>
+
+<p>
+Proizvoljne commit-e možemo menjati sa rebase komandom u interaktivnom modu.
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git rebase -i HEAD~3
+# Zadajemo parent commit-a od kojeg krećemo
+# Dobijamo listu u editoru sličnu ovoj
+pick f7f3f6d changed my name a bit
+pick 310154e updated README formatting and added blame
+pick a5f4a0d added cat-file
+# Rebase da5fd63..2bb69f5 onto da5fd63
+*
+# Commands:
+# p, pick = use commit
+# r, reword = use commit, but edit the commit message
+# e, edit = use commit, but stop for amending
+# s, squash = use commit, but meld into previous commit
+# f, fixup = like "squash", but discard this commit’s log message
+# x, exec = run command (the rest of the line) using shell
+#
+# If you remove a line here THAT COMMIT WILL BE LOST.
+# However, if you remove everything, the rebase will be aborted.
+#
+</code></pre>
+</div>
+
+</section>
+<section>
+
+<p>
+Menjamo <code>pick</code> komande sa <code>edit</code> i <code>squash</code>. Na primer:
+</p>
+
+<pre>
+edit f7f3f6d changed my name a bit
+pick 310154e updated README formatting and added blame
+pick a5f4a0d added cat-file
+</pre>
+
+<p>
+Ovim ćemo dobiti mogućnost izmene <i>commit</i>-a <code>f7f3f6d</code>. Radimo izmenu i
+modifikujemo commit sa <code>--amend</code> opcijom. Zatim nastavljamo <code>rebase</code> sa:
+</p>
+
+<pre>
+$ git rebase --continue
+</pre>
+</section>
+<section id="slide-8-8">
+<h3 id="8-8"><span class="section-number-3">8.8.</span> Ažuriranje objavljene <i>review</i> grane</h3>
+<p>
+Posle dogovorenog <code>rebase</code> ili <code>commit --amend</code> na sopstvenoj <i>review</i> grani,
+običan <code>push</code> se odbija jer nove <i>commit</i>-e ne nadovezujemo na stari vrh.
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git push --force-with-lease origin feature/login
+</code></pre>
+</div>
+
+<ul>
+<li><code>--force-with-lease</code> zahteva da udaljena grana i dalje odgovara očekivanom
+stanju; podrazumevano se očekivanje uzima iz lokalne <i>remote-tracking</i> reference.</li>
+<li>Ako je neko drugi objavio izmene koje nismo preuzeli, <code>push</code> se odbija.
+Pregledati ih i dogovoriti integraciju, ne ponavljati sa <code>--force</code>.</li>
+<li>Pozadinski <code>fetch</code> može ažurirati tu referencu i oslabiti zaštitu. Ovo nije
+garancija očuvanja tuđeg rada niti zamena za dogovor; moguće je eksplicitno
+zadati očekivani commit sa <code>--force-with-lease=&lt;ref&gt;:&lt;ocekivani-commit&gt;</code>.</li>
+<li>Ne koristiti za glavnu deljenu granu. Zaštićene grane na serveru treba da
+ograniče prinudni upis u skladu sa pravilima projekta.</li>
+
+</ul>
+</section>
+<section id="slide-8-9">
+<h3 id="8-9"><span class="section-number-3">8.9.</span> Izmena istorije sa <code>git rebase --onto</code></h3>
+<p>
+Ukoliko želimo da deo grane preselimo na drugu granu koristimo <code>git rebase
+--onto</code>.
+</p>
+
+<p>
+Dva oblika:
+</p>
+
+<pre>
+git rebase --onto new_base old_base
+</pre>
+
+<pre>
+git rebase --onto new_base old_base target_ref
+</pre>
+</section>
+<section id="slide-8-10">
+<h3 id="8-10"><span class="section-number-3">8.10.</span> Potraga za izgubljenim <i>commit</i>-ima - <code>reflog</code></h3>
+<ul>
+<li><code>reflog</code> lokalno beleži promene referenci, uključujući vrhove grana i <code>HEAD</code>.
+Reflog za <code>HEAD</code> beleži i prelazak između grana.</li>
+<li>Zapisi se ne prenose operacijama <code>clone</code>, <code>fetch</code> ili <code>push</code>.</li>
+<li>Podrazumevani rokovi isteka su 90 dana (<code>gc.reflogExpire</code>), odnosno 30 dana
+za zapise nedostižne sa aktuelnog vrha (<code>gc.reflogExpireUnreachable</code>).</li>
+<li>Rokovi su podesivi; istek zapisa i uklanjanje objekata obavlja održavanje.
+Reflog nije rezervna kopija niti garantuje trajni oporavak.</li>
+
+</ul>
+
+<pre>
+git reflog
+</pre>
+
+
+<div id="org5d307fb" class="figure">
+<p><img src="./images/reflog.png" alt="reflog.png" style="height: 400px;" />
+</p>
+</div>
+</section>
+</section>
+<section>
+<section id="slide-9">
+<h2 id="9"><span class="section-number-2">9.</span> Održavanje repozitorijuma</h2>
+<div class="outline-text-2" id="text-9">
+</div>
+</section>
+<section id="slide-9-1">
+<h3 id="9-1"><span class="section-number-3">9.1.</span> Održavanje repozitorijuma</h3>
+<ul>
+<li>Git ima jednostavne mehanizme skladištenja istorije bazirane na <i>snap-shot</i>
+modelu. Čuvaju se celi fajlovi u obliku <i>BLOB</i> objekata.</li>
+<li>Inicijalno se <i>BLOB</i>-ovi čuvaju kao zasebni fajlovi u <code>.git/objects</code> folderu.</li>
+<li>Zbog toga, posebno kod velikih fajlova, repozitorijum može vremenom da
+značajno poraste. U ovim situacijama Git omogućava “pakovanje” objekata
+upotrebom efikasnog delta algoritma. Pronalaze se slični BLOB-ovi između kojih
+se izračuvana razlika (delta).</li>
+<li><p>
+<code>git gc</code> obavlja održavanje, uključujući pakovanje objekata i uklanjanje
+objekata koji više nisu zaštićeni referencama ili reflog-om, uz rokove
+čuvanja. Ne briše odmah sve nedostižne objekte:
+</p>
+
+<pre>
+  $ git gc
+</pre></li>
+
+</ul>
+
+<ul class="footer" style="clear: both;">
+<li>Detalje možete naći na <a href="http://schacon.github.com/git/user-manual.html#pack-files">http://schacon.github.com/git/user-manual.html#pack-files</a></li>
+
+</ul>
+</section>
+</section>
+<section>
+<section id="slide-10">
+<h2 id="10"><span class="section-number-2">10.</span> Modeli grananja</h2>
+<div class="outline-text-2" id="text-10">
+</div>
+</section>
+<section id="slide-10-1">
+<h3 id="10-1"><span class="section-number-3">10.1.</span> Modeli grananja (<i>branching models</i>)</h3>
+<ul>
+<li>Konvenciju imenovanja grana i proces koji opisuje način njihovog korišćenja.</li>
+<li>Trivijalan model grananja koristi samo <code>main</code> granu.</li>
+<li>Nešto složeniji koristi granu za razvoj (<code>develop</code>) i <code>main</code> granu na koju
+se vrši spajanje kada procenimo da imamo stabilnu verziju.</li>
+<li>Kod razvoja složenog softvera gde imamo više verzija koje moramo održavati
+potreban je i nešto složeniji model.</li>
+<li>Jedan od najpopularnijih modela grananja se naziva <code>GitFlow</code>.<sup>1</sup></li>
+
+</ul>
+
+<ol class="footer" style="clear: both;">
+<li><a href="http://nvie.com/posts/a-successful-git-branching-model/">http://nvie.com/posts/a-successful-git-branching-model/</a></li>
+
+</ol>
+</section>
+<section id="slide-10-2">
+<h3 id="10-2"><span class="section-number-3">10.2.</span> Grane funkcionalnosti (<i>Feature branches</i>)</h3>
+<ul>
+<li>Način razvoja softvera gde se za svaku funkcionalnost softvera (<i>feature</i>)
+kreira nova grana.</li>
+<li>Prednosti:
+<ul>
+<li>izolacija koda za određenu funkcionalnost,</li>
+<li>loše implementirana funkcionalnost se lako poništava,</li>
+<li>jednostavniji uvid u progres po funkcionalnostima.</li>
+
+</ul></li>
+<li>Mane:
+<ul>
+<li>kod funkcionanosti koja se dugo razvija odlaže se integracija što može
+dovesti do kasnijih problema u integraciji.</li>
+
+</ul></li>
+<li>Najbolja praksa: ove grane treba da &ldquo;žive&rdquo; relativno kratak period i da se
+konstantno vrši spajanje ciljne grane na nju da bi se izbegli problemi u
+integraciji.</li>
+
+</ul>
+</section>
+<section id="slide-10-3">
+<h3 id="10-3"><span class="section-number-3">10.3.</span> <i>GitFlow</i> model</h3>
+
+<div id="orgaa4c674" class="figure">
+<p><img src="./images/GitFlow.svg" alt="GitFlow.svg" class="org-svg" />
+</p>
+</div>
+
+<p class="footer" style="clear: both;">
+<a href="http://nvie.com/posts/a-successful-git-branching-model/" class="footer" style="clear: both;">http://nvie.com/posts/a-successful-git-branching-model/</a>
+</p>
+</section>
+<section id="slide-10-4">
+<h3 id="10-4"><span class="section-number-3">10.4.</span> Modifikovani <i>GitFlow</i> model</h3>
+
+<div id="org4180c04" class="figure">
+<p><img src="./images/GitFlow-Reloaded.svg" alt="GitFlow-Reloaded.svg" class="org-svg" style="height: 500px;" />
+</p>
+</div>
+</section>
+<section id="slide-10-5">
+<h3 id="10-5"><span class="section-number-3">10.5.</span> <i>Trunk-based development</i></h3>
+<ul>
+<li>Ideja je da svi programeri rade na istoj grani uz eventualno kreiranje
+kratkotrajnih grana (do par dana) koje se spajaju na glavnu.</li>
+<li>Nastao zbog problema kod dugotrajnih grana funkcionalnosti.</li>
+<li>Lepo radi u saradnji sa zastavicama za funkcionalnosti (<i>feature flags</i>).</li>
+
+</ul>
+</section>
+</section>
+<section>
+<section id="slide-11">
+<h2 id="11"><span class="section-number-2">11.</span> Preporučena praksa</h2>
+<div class="outline-text-2" id="text-11">
+</div>
+</section>
+<section id="slide-11-1">
+<h3 id="11-1"><span class="section-number-3">11.1.</span> Timski tok rada — pull/merge request</h3>
+<ol>
+<li>Preuzeti aktuelnu osnovu i kreirati kratkotrajnu granu.</li>
+<li>Praviti male, logičke commit-e, pregledati diff i pokrenuti testove.</li>
+<li>Objaviti granu i otvoriti pull request (GitHub) ili merge request (GitLab).</li>
+<li>Obaviti code review i CI provere; po potrebi dopuniti granu.</li>
+<li>Integrisati po pravilima projekta i ukloniti završenu granu.</li>
+
+</ol>
+
+<p>
+PR/MR, komentari, odobrenja i CI provere su funkcije hosting platforme,
+a ne Git komande. <code>git push</code> samo šalje reference i objekte; sam po sebi
+ne otvara PR/MR niti potvrđuje ispravnost izmena.
+</p>
+</section>
+<section id="slide-11-2">
+<h3 id="11-2"><span class="section-number-3">11.2.</span> Primer — od nove grane do <i>review</i>-a</h3>
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git fetch origin
+$ git switch -c feature/login --no-track origin/main
+# Izmene koda i testiranje
+$ git status -sb
+$ git diff
+$ git add -p
+$ git diff --staged
+$ git commit -m "Validate login input"
+$ git push -u origin feature/login
+</code></pre>
+</div>
+
+<p>
+Zatim na platformi otvoriti PR/MR sa <code>feature/login</code> ka <code>main</code>. <code>--no-track</code> sprečava
+privremeno vezivanje feature grane za <code>origin/main</code>; <code>push -u</code> postavlja njen
+stvarni upstream na <code>origin/feature/login</code>.
+</p>
+</section>
+<section id="slide-11-3">
+<h3 id="11-3"><span class="section-number-3">11.3.</span> Kako integrisati PR/MR?</h3>
+<ul>
+<li><b>Merge commit</b>: zadržava pojedinačne commit-e i poreklo grane; istorija
+beleži i eksplicitnu tačku integracije.</li>
+<li><b>Squash merge</b>: izmene grane postaju jedan novi commit; originalni commit-i
+nisu preci ciljne grane. Pogodno za jednu zaokruženu promenu.</li>
+<li><b>Rebase integracija</b>: ponovo primenjuje commit-e na ciljnu osnovu i daje
+linearnu istoriju, obično sa novim identifikatorima commit-a.</li>
+
+</ul>
+
+<p>
+Izbor zavisi od projekta. CI i pregled obaviti nad stanjem relevantnim za
+integraciju; uspešan test stare verzije grane nije dokaz za novi rezultat.
+Nazivi i detalji ovih opcija mogu se razlikovati između platformi.
+</p>
+</section>
+<section id="slide-11-4">
+<h3 id="11-4"><span class="section-number-3">11.4.</span> Posle integracije i brisanja udaljene grane</h3>
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git switch main
+$ git pull --ff-only
+$ git fetch --prune origin
+$ git branch -d feature/login
+</code></pre>
+</div>
+
+<ul>
+<li><code>fetch --prune</code> uklanja zastarele remote-tracking reference za obrisane
+udaljene grane; ne briše lokalne radne grane.</li>
+<li>Posle squash/rebase integracije <code>branch -d</code> može odbiti brisanje jer
+originalni commit-i nisu preci <code>main</code> grane. Tek nakon provere PR/MR-a
+i svih izmena koristiti <code>git branch -D feature/login</code>.</li>
+<li>Granu aktivnu u drugom radnom stablu ne brisati; prvo završiti rad tamo
+i ukloniti ili prebaciti to radno stablo.</li>
+
+</ul>
+</section>
+<section id="slide-11-5">
+<h3 id="11-5"><span class="section-number-3">11.5.</span> Preporučena praksa u radu sa granama</h3>
+<ul>
+<li>Čest <code>commit</code> vs. čista istorija.</li>
+<li>Lokalne (privatne) grane - čest <i>commit</i> za beleženje međuverzija (mogućnost
+<i>undo</i>-a).</li>
+<li>Kasnije spajanje na javnu granu (npr. <code>main</code> ili <code>develop</code>) uz integraciju
+<i>commit</i>-a (<i>squash</i>).</li>
+
+</ul>
+
+<p class="footer" style="clear: both;">
+<a href="http://sandofsky.com/blog/git-workflow.html" class="footer" style="clear: both;">Benjamin Sandofsky, Understanding the Git Workflow</a>
+</p>
+</section>
+<section id="slide-11-6">
+<h3 id="11-6"><span class="section-number-3">11.6.</span> Kratkotrajne grane</h3>
+<p>
+Kreiramo i prelazimo na novu granu:
+</p>
+
+<pre>
+$ git switch -c private_feature_branch
+</pre>
+
+<p>
+Vršimo izmene, ažuriramo indeks:
+</p>
+
+<pre>
+$ git add ...
+</pre>
+
+<p>
+Beležimo promenu:
+</p>
+
+<pre>
+$ git commit -am "WIP"
+</pre>
+
+<p class="footer" style="clear: both;">
+<a href="http://sandofsky.com/blog/git-workflow.html" class="footer" style="clear: both;">Benjamin Sandofsky, Understanding the Git Workflow</a>
+</p>
+</section>
+<section id="slide-11-7">
+<h3 id="11-7"><span class="section-number-3">11.7.</span> Kratkotrajne grane</h3>
+<p>
+Kada završimo sa izmenama, prelazimo na main granu:
+</p>
+
+<pre>
+$ git switch main
+</pre>
+
+<p>
+Spajamo granu uz integraciju svih <i>commit</i>-a:
+</p>
+
+<pre>
+$ git merge --squash private_feature_branch
+</pre>
+
+<p>
+<code>commit</code> - zadajemo detaljnu log poruku:
+</p>
+
+<pre>
+$ git commit -v
+</pre>
+
+<p class="footer" style="clear: both;">
+<a href="http://sandofsky.com/blog/git-workflow.html" class="footer" style="clear: both;">Benjamin Sandofsky, Understanding the Git Workflow</a>
+</p>
+</section>
+<section id="slide-11-8">
+<h3 id="11-8"><span class="section-number-3">11.8.</span> Dugotrajne grane</h3>
+<p>
+Kada jedan <i>squash commit</i> ne bi bio adekvatan jer se grana duže razvijala pa je
+potrebno svesti na više <i>commit</i>-a. Na <i>feature</i> grani radimo sređivanje
+interaktivnim <i>rebase</i>-om:
+</p>
+
+<pre>
+$ git rebase --interactive main
+</pre>
+
+<p>
+ili kreiramo granu za sređivanje promena:
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" ># Prelazimo na main
+$ git switch main
+
+# Kreiramo granu za sređivanje sa maina
+$ git switch -c cleaned_up_branch
+
+# Spajamo i integrišemo sve promene sa privatne grane
+$ git merge --squash private_feature_branch
+
+# Poništavamo pripremu, ali zadržavamo sve izmene u radnom stablu
+$ git restore --staged :/
+</code></pre>
+</div>
+
+<p>
+Posle ovoga možemo obaviti standardno interaktivno ažuriranje indeksa i
+<i>commit</i>-e.
+</p>
+
+<p class="footer" style="clear: both;">
+<a href="http://sandofsky.com/blog/git-workflow.html" class="footer" style="clear: both;">Benjamin Sandofsky, Understanding the Git Workflow</a>
+</p>
+</section>
+<section id="slide-11-9">
+<h3 id="11-9"><span class="section-number-3">11.9.</span> Upotreba <i>Subversion</i> repozitorijuma</h3>
+<p>
+Git je moguće koristiti i sa <i>Subversion</i> repozitorijumom.
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" ># Kloniranje svn repozitorijuma standardnog layout-a (trunk, branches, tags)
+$ git svn clone -s https://..../
+
+# Izmena fajlova + commit (može više puta)
+# Preuzimanje promena sa svn-a i rebase lokalnih promena
+$ git svn rebase
+
+# Slanje izmena na svn repo
+$ git svn dcommit
+</code></pre>
+</div>
+</section>
+</section>
+<section>
+<section id="slide-12">
+<h2 id="12"><span class="section-number-2">12.</span> <i>Subversion</i> i lokalne grane</h2>
+<p>
+Moguće je kreirati i grane na svn repozitorijumu i povezati ih sa lokalnim.
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git switch -c mojagrana
+
+# Izmene fajlova
+$ git commit -m "Neka izmena"
+
+# Kreiranje grane na svn-u (mora se biti online, radi se samo jednom)
+$ git svn branch mojagrana
+
+# Povezivanje lokalne i svn grane (radi se samo jednom)
+$ git branch --set-upstream-to=remotes/mojagrana mojagrana
+
+# Slanje promena
+$ git svn dcommit
+</code></pre>
+</div>
+</section>
+</section>
+<section>
+<section id="slide-13">
+<h2 id="13"><span class="section-number-2">13.</span> Implementacija</h2>
+<div class="outline-text-2" id="text-13">
+</div>
+</section>
+<section id="slide-13-1">
+<h3 id="13-1"><span class="section-number-3">13.1.</span> Git repozitorijum</h3>
+<ul>
+<li><i>Objektna baza</i>: Jednostavan model repozitorijuma baziran na mapama (parovi
+ključ-vrednost).</li>
+<li>Ključevi su heševi zaglavlja objekta i njegovog sadržaja; primeri koriste
+SHA-1. Git podržava i SHA-256 format repozitorijuma.</li>
+<li>Četiri vrste objekata: <i>blob</i>, <i>tree</i>, <i>commit</i> i <i>tag</i>. Nepakovani objekti
+komprimuju se pomoću <i>zlib</i> biblioteke.</li>
+<li>Reference - <i>pokazivači</i> na određene objekte u repozitorijumu.</li>
+<li>Metapodaci su obično u <code>.git</code> direktorijumu. U povezanom radnom stablu
+<code>.git</code> je fajl sa putanjom do metapodataka. Putanje određivati komandama
+<code>git rev-parse --git-dir</code> i <code>git rev-parse --git-common-dir</code>.</li>
+
+</ul>
+</section>
+<section id="slide-13-2">
+<h3 id="13-2"><span class="section-number-3">13.2.</span> Vrste git objekata</h3>
+<p>
+Repozitorijum je objektna baza sa četiri vrste objekata:
+</p>
+
+<ul>
+<li><i>Blob:</i> Niz bajtova bez semantike. Najčešće služi za opis sadržaja fajla.</li>
+<li><i>Stablo(Tree):</i> Čuva niz referenci na blobove i druga podstabla zajedno sa
+meta-podacima kao što su: naziv fajla, mod i sl.</li>
+<li><i>Commit:</i> &ldquo;Pokazivač&rdquo; na stablo koje opisuje kako je projekat izgledao u
+trenutku <i>commit</i>-a. Osim toga sadrži niz meta-informacija kao što su autor,
+vreme nastanka, pokazivače na prethodne <i>commit</i>-e i dr.</li>
+<li><i>Tag:</i> Objekat anotirane oznake: sadrži referencu na označeni objekat, ime,
+podatke o autoru oznake, poruku i opciono digitalni potpis. Lightweight
+oznaka je samo referenca i ne pravi tag objekat.</li>
+
+</ul>
+
+</section>
+<section>
+
+<ul>
+<li>Nepakovani (<i>loose</i>) objekti čuvaju se u <code>.git/objects</code> direktorijumu. Prva
+dva heksadekadna znaka heša čine naziv poddirektorijuma, a ostatak ime fajla
+(38 znakova za SHA-1, 62 za SHA-256).</li>
+<li>Na primer: <code>.git/objects/bb/82d56602c51c7998911b2d07e84e25a942a028</code></li>
+<li>Objekti mogu biti smešteni i u pack fajlove u <code>.git/objects/pack</code>.</li>
+<li>Gotovo sve Git operacije se baziraju na manipulaciji sa strukturom koja se
+sastoji od objekata čiji tip je jedan od navedenih.</li>
+
+</ul>
+</section>
+<section id="slide-13-3">
+<h3 id="13-3"><span class="section-number-3">13.3.</span> <i>BLOB</i></h3>
+<p>
+Niz bajtova bez semantike i metapodataka. Najčešće služi za opis sadržaja
+fajla.
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="java" >blob 107\0
+class MainClass {
+  static void main(int argc, String[] argv) {
+    System.out.println("Hello World!");
+  }
+}
+</code></pre>
+</div>
+
+
+<div id="org951bb43" class="figure">
+<p><img src="./images/blob.svg" alt="blob.svg" class="org-svg" style="height: 400px;" />
+</p>
+</div>
+</section>
+<section id="slide-13-4">
+<h3 id="13-4"><span class="section-number-3">13.4.</span> <i>Tree</i></h3>
+<ul>
+<li>Čuva niz referenci na blobove i druga podstabla zajedno sa meta-podacima kao
+što su: naziv fajla, mod i sl.</li>
+<li>Rekurzivne reference na druga stabla.</li>
+<li>Struktura tree objekta:</li>
+
+</ul>
+
+<pre>
+tree 64\0
+100644 blob 8e0462460e55357686a844cfd27564ab5a6055a6 README
+040000 tree 1d6a41c11d3557faae7522bc2af7042e8723e63a src
+</pre>
+
+
+<div id="org0ddedc1" class="figure">
+<p><img src="./images/tree.svg" alt="tree.svg" class="org-svg" style="height: 400px;" />
+</p>
+</div>
+</section>
+<section id="slide-13-5">
+<h3 id="13-5"><span class="section-number-3">13.5.</span> <i>Commit</i></h3>
+<ul>
+<li>Sadrži informacije o trajnoj zabelešci (<i>commit</i>): referenca na stablo
+(<i>tree</i>), autor, osobu koja je kreirala zabelešku (<i>commiter</i>), datum i vreme
+nastanka kao i vezu prema pretodnim zbeleškama.</li>
+
+</ul>
+
+<p>
+Struktura commit objekta:
+</p>
+
+<pre>
+commit 195\0
+tree c7984074ae6aae0bb8b087ca0a5bd6026b108528
+author Igor Dejanovic &lt;igor.dejanovic@gmail.com&gt; 1350920069 +0200
+committer Igor Dejanovic &lt;igor.dejanovic@gmail.com&gt; 1350920069 +0200
+Prvi commit.
+</pre>
+
+
+<div id="org18b37da" class="figure">
+<p><img src="./images/commit.svg" alt="commit.svg" class="org-svg" style="height: 300px;" />
+</p>
+</div>
+</section>
+<section id="slide-13-6">
+<h3 id="13-6"><span class="section-number-3">13.6.</span> <i>Tag</i></h3>
+<ul>
+<li>Objekat anotirane oznake čuva referencu na označeni objekat (najčešće commit),
+njegov tip, ime oznake, autora oznake (<i>tagger</i>), vreme, poruku i opcioni potpis.</li>
+<li>Referenca <code>refs/tags/v1.0.0</code> upućuje na tag objekat, a on na označeni commit.
+Lightweight oznaka direktno upućuje na commit i ne pravi tag objekat.</li>
+
+</ul>
+
+<p>
+Kreiranje anotirane oznake i pregled sadržaja njenog objekta (primer izlaza):
+</p>
+
+<div class="org-src-container">
+
+<pre><code class="sh" >$ git tag -a v1.0.0 -m "Prvo stabilno izdanje."
+$ git cat-file -p v1.0.0
+object dae86e1950b1277e545cee180551750029cfe735
+type commit
+tag v1.0.0
+tagger Igor Dejanovic &lt;igor.dejanovic@gmail.com&gt; 1735689600 +0000
+
+Prvo stabilno izdanje.
+</code></pre>
+</div>
+</section>
+<section id="slide-13-7">
+<h3 id="13-7"><span class="section-number-3">13.7.</span> Prvi <i>commit</i></h3>
+
+<div id="orgd979c40" class="figure">
+<p><img src="./images/prvi-commit.svg" alt="prvi-commit.svg" class="org-svg" style="height: 500px;" />
+</p>
+</div>
+</section>
+<section id="slide-13-8">
+<h3 id="13-8"><span class="section-number-3">13.8.</span> Drugi <i>commit</i></h3>
+
+<div id="org615fc47" class="figure">
+<p><img src="./images/drugi-commit.svg" alt="drugi-commit.svg" class="org-svg" style="height: 500px;" />
+</p>
+</div>
+</section>
+<section id="slide-13-9">
+<h3 id="13-9"><span class="section-number-3">13.9.</span> Reference</h3>
+<ul>
+<li>Pokazivači na objekte u git repozitorijumu (najčešće <i>commit</i>-e).</li>
+<li>Smeštene u <code>.git/refs</code> direktorijumu.</li>
+<li>Dele se na:
+<ul>
+<li><i>glave (heads)</i> koje predstavljaju pokazivač na poslednji <i>commit</i> sa grane.</li>
+<li><i>oznake (tags)</i> koji predstavljaju obeleživač/marker <i>commit</i>-a koji je, na
+neki način, poseban. Na primer, možemo označiti određenu verziju projekta.</li>
+
+</ul></li>
+<li><code>HEAD</code> obično simbolički upućuje na tekuću granu, a u detached stanju
+direktno na commit. Svako povezano radno stablo ima svoj <code>HEAD</code>;
+putanju njegovih metapodataka dobijamo sa <code>git rev-parse --git-path HEAD</code>.</li>
+<li>Navode se prema putanji u <code>refs</code> folderu (npr. <code>refs/heads/main</code>).</li>
+
+</ul>
+</section>
+<section id="slide-13-10">
+<h3 id="13-10"><span class="section-number-3">13.10.</span> Git repozitorijum sa objektima i referencama</h3>
+
+<div id="org64200a7" class="figure">
+<p><img src="./images/git-repo.svg" alt="git-repo.svg" class="org-svg" style="height: 600px;" />
+</p>
+</div>
+</section>
+</section>
+<section>
+<section id="slide-14">
+<h2 id="14"><span class="section-number-2">14.</span> Literatura</h2>
+<ul>
+<li>Scott Chacon, Ben Straub: <i>Pro Git</i>, 2nd Edition, Apress, 2014. Dostupna na:
+<a href="https://git-scm.com/book/en/v2">https://git-scm.com/book/en/v2</a></li>
+<li>Git dokumentacija - <a href="https://git-scm.com/doc">https://git-scm.com/doc</a></li>
+
+</ul>
+</section>
+</section>
+</div>
+</div>
+<script src="../../../s/reveal.js/dist/reveal.js"></script>
+<script src="../../../s/reveal.js/plugin/highlight/highlight.js"></script>
+<script src="../../../s/reveal.js/plugin/search/search.js"></script>
+<script src="../../../s/reveal.js/../../s/reveal-plugins/copycode/copycode.js"></script>
+<script>
+// Full list of configuration options available here:
+// https://github.com/hakimel/reveal.js#configuration
+Reveal.initialize({
+
+controls: true,
+progress: true,
+history: false,
+center: true,
+slideNumber: 'c/t',
+rollingLinks: false,
+keyboard: true,
+mouseWheel: false,
+fragmentInURL: true,
+hashOneBasedIndex: false,
+pdfSeparateFragments: true,
+overview: true,
+width: 1400,
+height: 1000,
+minScale: 0.30,
+maxScale: 4.00,
+
+transition: 'slide',
+transitionSpeed: 'default',
+
+// Plugins with reveal.js 4.x and later
+plugins: [ RevealHighlight, RevealSearch, CopyCode ],
+
+// Optional libraries used to extend reveal.js
+dependencies: [
+]
+
+,copycode: {button: "always", display: "icons"}});
+</script>
+</body>
+</html>
